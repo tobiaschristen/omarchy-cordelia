@@ -331,7 +331,7 @@ extension Actions {
         for mapping in model.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
             folders.append(mapping.folder)
         }
-        return (folders, model.channelsWaiting, model.displayOn)
+        return (folders, model.sharedChannels, model.displayOn)
     }
 
     /// Fills the window: with the sample, or with what the node says.
@@ -400,7 +400,9 @@ extension Actions {
         let cli = CLI(command: config().command)
         DispatchQueue.global(qos: .userInitiated).async {
             let asked = self.foldersAndChannels(cli)
-            DispatchQueue.main.async { self.perform(.messagesPage(folders: asked.folders, shared: asked.shared)) }
+            DispatchQueue.main.async {
+                self.perform(.messagesPage(folders: asked.folders, shared: asked.shared.filter { $0.count > 0 }))
+            }
         }
     }
 }

@@ -17,6 +17,10 @@ final class MessagesStore: ObservableObject {
     @Published var now = Date()
     /// The settings also offer the Markdown page.
     @Published var offersPage = false
+    /// The list that shows: what waits, what was sent, or what was read.
+    @Published var box: Box = .waiting
+    /// The time zone of the cards' dates. The person's own, but for a picture made for a test.
+    var zone: TimeZone = .current
     /// How many times its usual size the text of the cards is. The person's
     /// choice is kept for the next time the window opens.
     @Published var scale: Double = MessagesStore.savedScale() {
@@ -69,9 +73,11 @@ private struct Pill: View {
     let text: String
     let done: Bool
     let scale: Double
+    /// A symbol of its own, in place of the tick and the circle.
+    var symbol: String? = nil
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle")
+            Image(systemName: symbol.map { done ? $0 + ".fill" : $0 } ?? (done ? "checkmark.circle.fill" : "circle"))
             Text(text)
         }
         .font(sized(10, scale))
@@ -105,8 +111,15 @@ private struct CardView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
+                if let delivery = card.delivery {
+                    Pill(text: delivery.rawValue, done: delivery == .sent, scale: scale, symbol: "paperplane")
+                }
                 if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read", scale: scale) }
-                Pill(text: card.you, done: card.you == "You: read", scale: scale)
+                if let you = card.you { Pill(text: you, done: you == "You: read", scale: scale) }
+            }
+            if let receipt = card.receipt {
+                Text(receipt).font(sized(10, scale)).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             switch card.text {
             case .markdown(let lines):
@@ -151,10 +164,27 @@ struct MessagesView: View {
     /// false for a picture of the whole window, which has no scrolling.
     var scrolls = true
 
+    /// The list that shows: the person's choice, where the answer still has that list.
+    private var box: Box { store.answer.boxes.contains(store.box) ? store.box : .waiting }
+
     private var cards: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(store.answer.messages.enumerated()), id: \.offset) { _, message in
-                CardView(card: card(message, in: store.answer, now: store.now), scale: store.scale) { store.mark(message) }
+        let listed = store.answer.messages(in: box, now: store.now)
+        return VStack(alignment: .leading, spacing: 12) {
+            Picker("", selection: $store.box) {
+                ForEach(store.answer.boxes, id: \.self) { box in
+                    Text("\(box.rawValue) (\(store.answer.messages(in: box, now: store.now).count))").tag(box)
+                }
+            }
+            .pickerStyle(.segmented).labelsHidden()
+            ForEach(Array(listed.enumerated()), id: \.offset) { _, message in
+                CardView(card: card(message, in: store.answer, now: store.now, zone: store.zone), scale: store.scale) {
+                    store.mark(message)
+                }
+            }
+            if listed.isEmpty && !store.loading {
+                Text(emptySaid(box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 28)
             }
             ForEach(store.answer.notes, id: \.self) { note in
                 Text(plain(note)).font(sized(12, store.scale)).foregroundColor(.secondary)
@@ -166,10 +196,6 @@ struct MessagesView: View {
                         .font(sized(12, store.scale)).foregroundColor(.secondary)
                     Text(text).font(sized(10, store.scale, design: .monospaced)).textSelection(.enabled)
                 }
-            }
-            if store.answer.messages.isEmpty && store.answer.notes.isEmpty && store.answer.asItCame.isEmpty && !store.loading {
-                Text("Nothing to read.").font(.callout).foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center).padding(.top, 40)
             }
         }
         .padding(16)
@@ -258,6 +284,7 @@ final class MessagesWindow: NSObject, NSWindowDelegate {
 
     /// The text goes with the window.
     func windowWillClose(_ notification: Notification) {
+        store.box = .waiting
         store.answer = DisplayAnswer(source: .log)
         store.loading = false
         if store.sample { store.sample = false }
@@ -265,11 +292,14 @@ final class MessagesWindow: NSObject, NSWindowDelegate {
 }
 
 /// A picture of the whole window for an answer, to look at: every card, with no scrolling.
-func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, offersPage: Bool, scale: Double = 1) -> Bool {
+func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, offersPage: Bool, scale: Double = 1,
+                              box: Box = .waiting, zone: TimeZone = .current) -> Bool {
     _ = NSApplication.shared
     let store = MessagesStore()
     store.keepsScale = false
     store.scale = scale
+    store.box = box
+    store.zone = zone
     store.answer = answer
     store.sample = answer.source == .sample
     store.now = now

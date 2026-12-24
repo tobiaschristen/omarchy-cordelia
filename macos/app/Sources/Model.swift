@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.6.1"
+let APP_VERSION = "0.6.2"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -215,6 +215,9 @@ struct Model {
     let unreadForYou: Int
     /// The shared channels where messages wait for the person, each with how many.
     let channelsWaiting: [ChannelWaiting]
+    /// Every shared channel this device is in, with how many wait there for the person,
+    /// how many of this device's wait to be sent, and how many a relay refused.
+    let sharedChannels: [ChannelWaiting]
     /// The node says that it has a display read, and that the person turned it on
     /// (seed-drill/cordelia-node#429). No node says so yet.
     let displayOn: Bool
@@ -297,10 +300,13 @@ struct Model {
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
         displayOn = record(st["display"])?["on"] as? Bool == true
-        channelsWaiting = records(record(st["shared"])?["channels"]).compactMap {
-            guard let n = integer($0["unread_by_a_person"]), n > 0 else { return nil }
-            return ChannelWaiting(name: plain($0["name"]), count: n)
+        let channels = records(record(st["shared"])?["channels"]).map {
+            ChannelWaiting(name: plain($0["name"]), count: max(0, integer($0["unread_by_a_person"]) ?? 0),
+                           sending: max(0, integer($0["waiting"]) ?? 0),
+                           refused: max(0, integer($0["refused_at_a_relay"]) ?? 0))
         }
+        sharedChannels = channels
+        channelsWaiting = channels.filter { $0.count > 0 }
 
         lastChangeAt = s["last_change_at"] as? String ?? ""
         let repositories = records(record(st["shared"])?["repositories"])

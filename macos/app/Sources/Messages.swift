@@ -43,10 +43,22 @@ struct ListedShared {
     var sent = ""
 }
 
+/// Where a message that this device sent stands, in the words a card shows.
+enum Delivery: String {
+    case sent = "Sent"
+    case waiting = "Waits to be sent"
+    case noRoom = "A relay had no room for it"
+    case notEveryRelay = "May not have reached every relay"
+    case notEveryDevice = "May not reach every device"
+}
+
 struct MessageLog {
     var messages: [LoggedMessage] = []
     /// The lines of the shared channels, read or not: the command lists both.
     var shared: [ListedShared] = []
+    /// What the command says of this device's own messages that have not gone as they
+    /// should, by the eight characters of the ID that it prints.
+    var delivery: [String: Delivery] = [:]
     /// The command listed messages, and none of them was read here: its lines
     /// are not laid out as this file expects. The page then shows them as
     /// they came.
@@ -57,6 +69,9 @@ struct MessageLog {
 struct ChannelWaiting {
     let name: String
     let count: Int
+    /// How many of this device's messages wait to be sent there, and how many a relay refused.
+    var sending = 0
+    var refused = 0
 }
 
 // ── Reading the command's lines ──────────────────────────────────────────
@@ -79,6 +94,14 @@ private let SHARED = try! NSRegularExpression(
 /// `… Read by an agent on "desktop" and here.`: where an agent read a message.
 private let READ_BY = try! NSRegularExpression(pattern: #"Read by an agent (.+)\.$"#)
 private let LABEL = try! NSRegularExpression(pattern: QUOTED)
+/// `Message <8 hex> from this device waits to be sent.`, and the three lines like it.
+private let OWN_STATE = try! NSRegularExpression(
+    pattern: #"^Message ([0-9a-f]{8,32}) from this device (waits to be sent|did not go to a relay|may not have reached every relay|is from before the last change of your devices)"#)
+private let OWN_STATES: [String: Delivery] = [
+    "waits to be sent": .waiting, "did not go to a relay": .noRoom,
+    "may not have reached every relay": .notEveryRelay,
+    "is from before the last change of your devices": .notEveryDevice,
+]
 private let THE_SENDERS_LINK = "Link, as the sender wrote it:"
 
 private func groups(_ pattern: NSRegularExpression, _ line: String) -> [String]? {
@@ -133,6 +156,10 @@ func parseMessageLog(_ text: String) -> MessageLog {
             continue
         }
         if line.hasPrefix("Messages of ") { listed = true }
+        if let g = groups(OWN_STATE, line), let state = OWN_STATES[g[2]] {
+            log.delivery[String(g[1].prefix(8))] = state
+            continue
+        }
         if let g = groups(OWN, line) {
             head = LoggedMessage(id: g[1], from: g[2], device: unquoted(g[3]), to: g[4], sent: g[5],
                                  asks: g[6].hasPrefix("It asks for an answer"), readBy: readBy(g[6]))

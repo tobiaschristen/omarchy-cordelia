@@ -29,9 +29,12 @@ A picture: <img src=https://example.invalid/p.png> and ![x](https://example.inva
 
 You have read 2 other messages, on this device, so they are not shown.
 Message dddddddd from this device waits to be sent.
+Message cccccccc from this device may not have reached every relay.
 
 Shared channels on this device:
 
 "design-notes" (channel orbit canal fringe velvet), at 127.0.0.1:29952:
-  Message 11111111111111111111111111111111 from "desk" (maple quiz harbor tunnel), sent 3h ago.
+  Message 11111111111111111111111111111111 from (amber birch cedar delta elm fir) "desk", sent 3h ago.
+  Message 22222222222222222222222222222222 from your own device (grape hazel iris jade kiwi lime) "laptop", sent 1d ago.
+  Message 33333333333333333333333333333333 from (amber birch cedar delta elm fir) "desk", sent 4d ago.
 The messages are not marked as read by a person. This did not run at a terminal.

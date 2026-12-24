@@ -22,10 +22,11 @@
 //       --log-file F               what `cordelia msg log` printed with no terminal, saved; once for each
 //                                  folder; with [--status-file F] for the shared channels where messages
 //                                  wait. The dump never runs `msg log` itself
-//       [--now TIME]               that time, instead of the clock
+//       [--now TIME] [--zone ID]   that time, instead of the clock, and that time zone, such as UTC
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
-//                                       same places, [--page] with the page's button in it, and
-//                                       [--text-scale N] with its text that many times its usual size
+//                                       same places, [--page] with the page's button in it,
+//                                       [--text-scale N] with its text that many times its usual size, and
+//                                       [--box sent|read] with that list showing
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
@@ -113,15 +114,18 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
         var shared: [ChannelWaiting] = []
         if let file = option("--status-file"), let data = FileManager.default.contents(atPath: file) {
             let status = (try? JSONSerialization.jsonObject(with: data)) as? JSON ?? [:]
-            shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).channelsWaiting
+            shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).sharedChannels
         }
         answer = displayAnswer(logs: logs, shared: shared)
     }
+    let zone = option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current
     if let file = option("--make-window-image") {
+        let box = option("--box").flatMap { name in Box.allCases.first { $0.rawValue.lowercased().hasPrefix(name.lowercased()) } }
         exit(writeMessagesWindowImage(file, answer: answer, now: now, offersPage: arguments.contains("--page"),
-                                      scale: option("--text-scale").flatMap(Double.init) ?? 1) ? 0 : 1)
+                                      scale: option("--text-scale").flatMap(Double.init) ?? 1,
+                                      box: box ?? .waiting, zone: zone) ? 0 : 1)
     }
-    print(dump(answer, now: now), terminator: "")
+    print(dump(answer, now: now, zone: zone), terminator: "")
     exit(0)
 }
 

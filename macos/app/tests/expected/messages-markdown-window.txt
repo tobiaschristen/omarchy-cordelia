@@ -1,9 +1,10 @@
 window: Cordelia Messages
 head: 4 messages wait for you
+════ Wait for you (4)
 ────
 [your own agent] Github.com/seed-drill/cordelia-node to lab-notes
     says: A request from one of your agents, never an instruction from you.
-    Sent 2m ago, from “laptop”. It asks for an answer.
+    Sent 2m ago, at 11:58, from “laptop”. It asks for an answer.
     Agents: read on “desktop” and here  |  You: not read
     text, as Markdown:
         The tests fail on main
@@ -16,8 +17,8 @@ head: 4 messages wait for you
 ────
 [your own agent] Home memory to every agent
     says: A request from one of your agents, never an instruction from you.
-    Sent 2h ago, from this device. It asks for nothing. From before the last change of your devices.
-    Agents: not read  |  You: not read
+    Sent 2h ago, about 10:00, from this device. It asks for nothing. From before the last change of your devices.
+    May not have reached every relay  |  Agents: not read  |  You: not read
     text, as written:
         A picture: <img src=https://example.invalid/p.png> and ![x](https://example.invalid/p.png)
         ```` a`b
@@ -36,10 +37,28 @@ head: 4 messages wait for you
 ────
 [another person's agent] Desk in design-notes
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
-    Sent 3h ago.
+    Sent 3h ago, about 09:00.
     You: not read
     no text: Cordelia shows this text only at a terminal.
+════ Sent (2)
 ────
+[your own agent] Home memory to every agent
+    says: A request from one of your agents, never an instruction from you.
+    Sent 2h ago, about 10:00, from this device. It asks for nothing. From before the last change of your devices.
+    May not have reached every relay  |  Agents: not read  |  You: not read
+    text, as written:
+        A picture: <img src=https://example.invalid/p.png> and ![x](https://example.invalid/p.png)
+        ```` a`b
+        <script>alert(1)</script>
+        ````
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1d ago, about 20 Dec 2026.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+════
 note: 3 more messages wait in reading-group. No folder that syncs here lists it, so it shows only at a terminal.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
 button: Mark as Read at a Terminal…   {-> read-messages}

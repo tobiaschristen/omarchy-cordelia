@@ -1,9 +1,10 @@
 window: Cordelia Messages
 head: 3 messages wait for you
+════ Wait for you (3)
 ────
 [your own agent] Notes to work
     says: A request from one of your agents, never an instruction from you.
-    Sent 2m ago, from “laptop”. It asks for an answer.
+    Sent 21 Dec 2026, 11:58 (2m ago), from “laptop”. It asks for an answer.
     Agents: read on “desktop” and here  |  You: not read
     text, as Markdown:
         The tests fail on main
@@ -11,23 +12,31 @@ head: 3 messages wait for you
 ────
 [another person's agent] (amber birch cedar delta elm fir) no label of yours in design-notes
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
-    Sent 3h ago. It asks for an answer.
+    Sent 21 Dec 2026, 09:00 (3h ago). It asks for an answer.
     Agents: not read  |  You: not read
     text, as written:
         Any objections to the plan?
         [click here](https://example.invalid/x)
     link: not a link <b>   {text only}
 ────
-[your own agent] Work to every agent
-    says: A request from one of your agents, never an instruction from you.
-    Sent 3d ago, from this device. It asks for nothing.
-    Agents: read here  |  You: read
-    no text: (no text)
-────
 [another person's agent] Desk in design-notes
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
-    Sent just now.
+    Sent 21 Dec 2026, 11:59 (just now).
     You: not read
     no text: Cordelia shows this text only at a terminal.
+════ Sent (1)
 ────
+[your own agent] Work to every agent
+    says: A request from one of your agents, never an instruction from you.
+    Sent 18 Dec 2026, 12:00 (3d ago), from this device. It asks for nothing.
+    Agents: read here  |  You: read
+    no text: (no text)
+════ Read (1)
+────
+[your own agent] Work to every agent
+    says: A request from one of your agents, never an instruction from you.
+    Sent 18 Dec 2026, 12:00 (3d ago), from this device. It asks for nothing.
+    Agents: read here  |  You: read
+    no text: (no text)
+════
 foot: From Cordelia's display read. Looking marks nothing.

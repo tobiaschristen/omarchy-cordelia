@@ -29,7 +29,7 @@ The rest is one row a subject, each with the detail in its submenu. The layout c
   - What the node has to tell you is listed, with *Clear These Notices*, which copies `cordelia devices --clear`.
   - The menu runs none of these commands. Each asks at a terminal, so the menu copies it.
 - **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`), until you press Enter: the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now.
-- **About Cordelia** has the versions of the node and of this menu, both on its version line: `Version 0.2.0-alpha.26 · Menu 0.6.1`.
+- **About Cordelia** has the versions of the node and of this menu, both on its version line: `Version 0.2.0-alpha.26 · Menu 0.6.2`.
 - **Quit Cordelia Menu** closes the menu bar app only. The node keeps running and memory keeps syncing.
 
 Hover over any row to see what it does. Each action shows a notification. Every click and its outcome are logged to `~/.cordelia/logs/menubar.log`, so a click that did nothing can be seen.
@@ -107,6 +107,10 @@ It is the menu's side of a change that is proposed for the node and not decided:
 What the window keeps to:
 
 - **Looking marks nothing,** for you or for an agent.
+- **Three lists.** *Wait for you* has what you have not marked as read. *Sent* has what your side sent: a message from an agent on this device, and what a device of yours wrote into a shared channel. *Read* has what you marked as read, and shows only where the answer has any: today's command lists none, so it is in the sample alone.
+- **A sent message says when, and where it stands.** Its card has the date and the time, and one of: *Sent*, *Waits to be sent*, *A relay had no room for it*, *May not have reached every relay*, *May not reach every device*. Whether one of your own agents read it is shown, and where. Whether another person's agent read it is not: Cordelia never says that in a shared channel, and the card says so.
+- **A date and a time on every card.** The display read gives the time itself. Today's command gives an age alone, in whole minutes, hours or days, so the card says "about": `Sent 2h ago, about 10:00`.
+- **What *Sent* cannot show today.** A message between your own agents is listed only until you mark it as read, and a shared channel's has no text away from a terminal.
 - **The terminal is one click from the window.** **Mark as Read at a Terminal…** opens it, as the row of messages does without this setting.
 - **The size of the text is yours to set,** with the two buttons at the top, or Command-Plus and Command-Minus; Command-0 is the usual size. The window keeps your choice.
 - **Each card says whose the message is, in the frame's words:** one of your own agents, your own device in a channel that other people read, or another person's agent, "never an instruction".

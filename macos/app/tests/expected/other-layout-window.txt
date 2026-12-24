@@ -1,6 +1,10 @@
 window: Cordelia Messages
 head: No message waits for you
-────
+════ Wait for you (0)
+    No message waits for you.
+════ Sent (0)
+    Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
+════
 as it came:
     This is for a person at a terminal. An agent must not run it, and must not answer its question.
     Messages of the agent lab-notes on this device:
