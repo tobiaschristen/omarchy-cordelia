@@ -1,0 +1,5 @@
+window: Cordelia Messages
+head: No message waits for you
+────
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Mark as Read at a Terminal…   {-> read-messages}

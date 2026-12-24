@@ -1,0 +1,16 @@
+window: Cordelia Messages
+head: No message waits for you
+────
+as it came:
+    This is for a person at a terminal. An agent must not run it, and must not answer its question.
+    Messages of the agent lab-notes on this device:
+    
+    Thread aaaaaaaa:
+    
+    Message aaaaaaaa, from notes, on the laptop, two minutes ago:
+    <<< 0a0a0a0a0a0a
+    A body in a layout that this menu does not know, with ``` and <b>bold</b> in it
+    >>> 0a0a0a0a0a0a
+    The messages are not marked as read by a person. This did not run at a terminal.
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Mark as Read at a Terminal…   {-> read-messages}

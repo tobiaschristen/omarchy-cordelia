@@ -45,6 +45,16 @@ for log in fixtures/*.msglog.txt; do
     status=(); [ -f "fixtures/$name.status.json" ] && status=(--status-file "fixtures/$name.status.json")
     check "$name-page" "$("$BIN" --dump-messages "${logs[@]}" ${status[@]+"${status[@]}"} \
         --now 2026-12-21T12:00:00Z --zone UTC)"
+    # The same answers in the Messages window, as text: what each card says.
+    check "$name-window" "$("$BIN" --dump-window "${logs[@]}" ${status[@]+"${status[@]}"} \
+        --now 2026-12-21T12:00:00Z)"
+done
+# The Messages window for the sample, and for each saved answer of the display read that
+# seed-drill/cordelia-node#429 proposes: fixtures/<name>.display.json. No node has that read yet.
+check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z)"
+for read in fixtures/*.display.json; do
+    name=$(basename "$read" .display.json)
+    check "$name-window" "$("$BIN" --dump-window --display-file "$read" --now 2026-12-21T12:00:00Z)"
 done
 # "Add a Device" copies a command and runs nothing. The other device's key goes in only
 # where the clipboard holds a key and nothing else, and never this device's own.

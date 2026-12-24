@@ -25,14 +25,28 @@ struct LoggedMessage {
     /// Its age as the command says it: `just now`, `5m ago`.
     var sent = ""
     var asks = false
+    /// Where an agent read it: "here", or a device's label. Empty where none has.
+    var readBy: [String] = []
     /// What the command says between the message's line and its frame.
     var notes: [String] = []
     var body: [String] = []
     var link = ""
 }
 
+/// One message of a shared channel as `msg log` lists it away from a
+/// terminal: its ID, its sender and its age, and never its text.
+struct ListedShared {
+    var channel = ""
+    var id = ""
+    /// The sender in the command's fixed form: `(<six words>) "<label>"`.
+    var sender = ""
+    var sent = ""
+}
+
 struct MessageLog {
     var messages: [LoggedMessage] = []
+    /// The lines of the shared channels, read or not: the command lists both.
+    var shared: [ListedShared] = []
     /// The command listed messages, and none of them was read here: its lines
     /// are not laid out as this file expects. The page then shows them as
     /// they came.
@@ -57,6 +71,14 @@ private let OWN = try! NSRegularExpression(
 /// message, so no body can hold the line that ends its own frame.
 private let START = try! NSRegularExpression(pattern: #"^\[([0-9a-f]+)\] START\. "#)
 private let ESCAPED = try! NSRegularExpression(pattern: #"\\(.)"#)
+/// `"<name>" (channel <four words>)[, at <relays>]:`: a shared channel's heading.
+private let CHANNEL = try! NSRegularExpression(pattern: "^" + QUOTED + #" \(channel [^)]*\)"#)
+/// `  Message <id> from <sender>, sent <age>.`: a shared channel's message, with no text.
+private let SHARED = try! NSRegularExpression(
+    pattern: #"^\s+Message ([0-9a-f]{8,64}) from (.+), sent "# + AGE + #"\.$"#)
+/// `… Read by an agent on "desktop" and here.`: where an agent read a message.
+private let READ_BY = try! NSRegularExpression(pattern: #"Read by an agent (.+)\.$"#)
+private let LABEL = try! NSRegularExpression(pattern: QUOTED)
 private let THE_SENDERS_LINK = "Link, as the sender wrote it:"
 
 private func groups(_ pattern: NSRegularExpression, _ line: String) -> [String]? {
@@ -69,6 +91,19 @@ private func unquoted(_ text: String) -> String {
     ESCAPED.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$1")
 }
 
+/// Where an agent read a message, from the end of its line: "here", and each
+/// other device by its label.
+private func readBy(_ rest: String) -> [String] {
+    guard let said = groups(READ_BY, rest)?[1] else { return [] }
+    var out: [String] = []
+    let whole = NSRange(said.startIndex..., in: said)
+    for m in LABEL.matches(in: said, range: whole) {
+        if let r = Range(m.range(at: 1), in: said) { out.append(unquoted(String(said[r]))) }
+    }
+    if said == "here" || said.hasSuffix(" here") { out.append("here") }
+    return out
+}
+
 /// What `cordelia msg log` printed away from a terminal, as messages. Only a
 /// message between the person's own agents has a frame, so only those are
 /// read: a line of a shared channel has none.
@@ -78,6 +113,7 @@ func parseMessageLog(_ text: String) -> MessageLog {
     var open: LoggedMessage? = nil
     var marker = ""
     var listed = false
+    var channel = ""
     for line in text.components(separatedBy: "\n") {
         // Inside a frame, only the line with its marker ends it.
         if var message = open {
@@ -99,7 +135,15 @@ func parseMessageLog(_ text: String) -> MessageLog {
         if line.hasPrefix("Messages of ") { listed = true }
         if let g = groups(OWN, line) {
             head = LoggedMessage(id: g[1], from: g[2], device: unquoted(g[3]), to: g[4], sent: g[5],
-                                 asks: g[6].hasPrefix("It asks for an answer"))
+                                 asks: g[6].hasPrefix("It asks for an answer"), readBy: readBy(g[6]))
+            continue
+        }
+        if let g = groups(CHANNEL, line) {
+            channel = unquoted(g[1])
+            continue
+        }
+        if !channel.isEmpty, let g = groups(SHARED, line) {
+            log.shared.append(ListedShared(channel: channel, id: g[1], sender: g[2], sent: g[3]))
             continue
         }
         if let g = groups(START, line) {
@@ -164,7 +208,7 @@ private func fenced(_ lines: [String]) -> [String] {
 /// end. Any other body is shown as it was written, inside a code fence.
 /// Neither rule depends on reading Markdown as a viewer does (the review of
 /// seed-drill/cordelia-node#391).
-private let NOT_AS_MARKDOWN = ["<", "![", "](", "]:"]
+let NOT_AS_MARKDOWN = ["<", "![", "](", "]:"]
 
 func markdownBody(_ body: [String]) -> [String] {
     var lines = body

@@ -1,0 +1,50 @@
+icon: cordelia bubble
+tooltip: Cordelia: memory synced. 6 messages wait for you
+
+    Everything is in sync   {icon circle.fill green, info, disabled}
+    6 messages wait for you   {icon envelope.badge, -> read-messages}
+        tip: Opens a terminal to read them. There you can mark them read.
+    Read Messages in a Window   {icon text.bubble, -> messages-window}
+        runs: cordelia msg log
+        tip: Opens your messages in a window. Looking marks nothing.
+────
+    Memory syncs for 3 folders   {icon arrow.triangle.2.circlepath, submenu}
+        Last change 73 days ago   {info, disabled}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
+    ────
+    [x] Home Memory   {-> home off}
+            runs: cordelia sync home off
+            tip: What Claude remembers outside any project. Click to stop syncing it here.
+    [x] ~/code/cn   {-> stop ~/code/cn}
+            runs: cordelia sync unmap /tmp/.tmptzHMkK/home/code/cn
+            tip: Syncs as github.com/seed-drill/cordelia-node. Click to stop syncing it here.
+    [x] ~/Documents/lab   {-> stop ~/Documents/lab}
+            runs: cordelia sync unmap /tmp/.tmptzHMkK/home/Documents/lab
+            tip: Syncs as lab-notes. Click to stop syncing it here.
+────
+    design-notes   {icon person.2.fill, plain, disabled}
+    reading-group   {icon person.2.fill, plain, disabled}
+────
+    Connected   {submenu}
+        127.0.0.1:29952  |  Connected 42s · holds the latest change   {plain, disabled}
+    b · also on desktop   {submenu}
+        desktop  |  later super when city   {plain, disabled}
+        Added Since the Last Change   {info, disabled}
+        b  (this device)  |  produce equip idle logic · added from desktop   {-> copy-key}
+            tip: Click to copy this device's key
+    ────
+        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
+            tip: The menu copies the command and runs nothing. Run it in a terminal.
+────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /tmp/.tmptzHMkK/home/.cordelia/logs/cordelia.log}
+        tip: Opens a terminal with the last lines of the node's log, and each new one
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
+    About Cordelia   {-> about}
+    Quit Cordelia Menu   {-> quit}
+        tip: The node keeps running and memory keeps syncing

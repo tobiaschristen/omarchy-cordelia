@@ -47,6 +47,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         timer = t
     }
 
+    /// The Messages window with its sample, to look at: no command is run for it.
+    func showSampleWindow() {
+        MessagesWindow.shared.store.sample = true
+        actions.perform(.messagesWindow)
+    }
+
     /// A second copy that gave way leaves the first one's page where it is.
     func applicationWillTerminate(_ notification: Notification) {
         if inTheBar { removeMessagesPage() }

@@ -1,5 +1,5 @@
 Cordelia
 Version 0.2.0-alpha.10
 Your AI agent's memory, in step across your machines.
-menu 0.5.0 · panel 268870d
+menu 0.6.0 · panel 268870d
 seeddrill.ai

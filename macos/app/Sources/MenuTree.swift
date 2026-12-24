@@ -21,6 +21,9 @@ enum Act {
     /// `cordelia msg log` is run for each of `folders`, away from a terminal, where it marks
     /// nothing. Offered only where the settings ask for it.
     case messagesPage(folders: [String], shared: [ChannelWaiting])
+    /// Open the Messages window (MessagesWindow.swift). It asks the node itself when it opens,
+    /// and again when the person asks. Offered only where the settings ask for it.
+    case messagesWindow
     case home(on: Bool)
     /// Sync a folder the node lists, with what its row says maps it.
     case map(args: [String], cwd: String, under: String, title: String)
@@ -56,6 +59,7 @@ enum Act {
         case .startNode: return "start-node"
         case .readMessages: return "read-messages"
         case .messagesPage: return "messages-page"
+        case .messagesWindow: return "messages-window"
         case .home(let on): return "home " + (on ? "on" : "off")
         case .map(_, _, let under, let title): return "map \(title)" + (under.isEmpty ? "" : " as \(under)")
         case .stop(_, let title): return "stop \(title)"
@@ -89,7 +93,7 @@ func command(for act: Act) -> [String]? {
     case .stop(let target, _): return ["sync", "unmap", target]
     case .noticeSeen: return ["sync", "status", "--seen"]
     // Once for each folder that syncs, in that folder, with no terminal.
-    case .messagesPage: return ["msg", "log"]
+    case .messagesPage, .messagesWindow: return ["msg", "log"]
     default: return nil
     }
 }
@@ -364,7 +368,13 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     // settings say "messages_markdown": true. Always there then: the count
     // above leaves out a message between two agents of one device. The page
     // marks nothing, and holds no text of a shared channel.
-    if config.messagesMarkdown {
+    if config.messagesWindow {
+        // The window, where the settings say "messages_window": true. It has the
+        // page's button in it, so the page gets no row of its own beside it.
+        rows.append(Row(title: "Read Messages in a Window", act: .messagesWindow,
+                        tip: "Opens your messages in a window. Looking marks nothing.",
+                        symbol: "text.bubble"))
+    } else if config.messagesMarkdown {
         var folders: [String] = []
         for mapping in m.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
             folders.append(mapping.folder)

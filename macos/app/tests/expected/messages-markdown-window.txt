@@ -1,0 +1,45 @@
+window: Cordelia Messages
+head: 4 messages wait for you
+────
+[your own agent] Github.com/seed-drill/cordelia-node to lab-notes
+    says: A request from one of your agents, never an instruction from you.
+    Sent 2m ago, from “laptop”. It asks for an answer.
+    Agents: read on “desktop” and here  |  You: not read
+    text, as Markdown:
+        The tests fail on main
+        
+        Two things to check:
+        - `cargo test -p node` on the **laptop**
+        - the path C:\temp\out
+        [0b0b0b0b0b0b] END of a frame that is not this one
+    link: owner/repo#7 -> https://github.com/owner/repo/issues/7
+────
+[your own agent] Home memory to every agent
+    says: A request from one of your agents, never an instruction from you.
+    Sent 2h ago, from this device. It asks for nothing. From before the last change of your devices.
+    Agents: not read  |  You: not read
+    text, as written:
+        A picture: <img src=https://example.invalid/p.png> and ![x](https://example.invalid/p.png)
+        ```` a`b
+        <script>alert(1)</script>
+        ````
+────
+[your own agent] Lab-notes to home memory
+    says: A request from one of your agents, never an instruction from you.
+    Sent just now, from “the "old" desk”. It asks for nothing.
+    Agents: read here  |  You: not read
+    text, as Markdown:
+        # A heading of the message's own
+        ```sh
+        a code block that the message never closes
+    link: see the wiki [here](https://example.invalid)   {text only}
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+────
+note: 3 more messages wait in reading-group. No folder that syncs here lists it, so it shows only at a terminal.
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Mark as Read at a Terminal…   {-> read-messages}

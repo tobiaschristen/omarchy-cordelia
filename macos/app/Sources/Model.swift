@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.5.0"
+let APP_VERSION = "0.6.0"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -36,6 +36,8 @@ struct Config {
     /// The menu offers the messages between the person's agents as a Markdown
     /// page (Messages.swift). Off unless the file says `true`.
     var messagesMarkdown: Bool = false
+    /// The menu offers the Messages window (MessagesWindow.swift). Off unless the file says `true`.
+    var messagesWindow: Bool = false
     var broken: Bool
 
     /// The settings file, or the defaults if there is none. A file that can't
@@ -57,9 +59,13 @@ struct Config {
             never = list.map { "\($0)".trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         }
         let command = (cfg["command"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
-        // Only `true` turns the page on: not 1, and not "true".
-        let page = (cfg["messages_markdown"] as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } ?? false
-        return Config(command: expandTilde(command, home: home), never: never, messagesMarkdown: page, broken: false)
+        // Only `true` turns the page or the window on: not 1, and not "true".
+        let isTrue = { (key: String) in
+            (cfg[key] as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } ?? false
+        }
+        return Config(command: expandTilde(command, home: home), never: never,
+                      messagesMarkdown: isTrue("messages_markdown"), messagesWindow: isTrue("messages_window"),
+                      broken: false)
     }
 }
 
@@ -206,6 +212,9 @@ struct Model {
     let unreadForYou: Int
     /// The shared channels where messages wait for the person, each with how many.
     let channelsWaiting: [ChannelWaiting]
+    /// The node says that it has a display read, and that the person turned it on
+    /// (seed-drill/cordelia-node#429). No node says so yet.
+    let displayOn: Bool
     /// When memory last changed, as the node says it (`sync.last_change_at`). "" where it does not.
     let lastChangeAt: String
     /// The shared channels whose repository lists its members (`shared.repositories`).
@@ -284,6 +293,7 @@ struct Model {
         let mine = integer(record(st["messages"])?["unread_by_a_person"])
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
+        displayOn = record(st["display"])?["on"] as? Bool == true
         channelsWaiting = records(record(st["shared"])?["channels"]).compactMap {
             guard let n = integer($0["unread_by_a_person"]), n > 0 else { return nil }
             return ChannelWaiting(name: plain($0["name"]), count: n)

@@ -275,6 +275,17 @@ final class Actions {
                 launch("/usr/bin/open", [messagesPageURL().path])
             }
 
+        // The window asks for itself: now, and whenever the person asks again in it.
+        case .messagesWindow:
+            let window = MessagesWindow.shared
+            window.store.offersPage = cfg.messagesMarkdown
+            window.store.reload = { [weak self] sample in self?.loadMessages(sample: sample) }
+            window.store.mark = { [weak self] message in self?.markMessage(message) }
+            window.store.terminal = { [weak self] in self?.perform(.readMessages) }
+            window.store.page = { [weak self] in self?.openMessagesPage() }
+            window.show()
+            loadMessages(sample: window.store.sample)
+
         case .statusInTerminal:
             inTerminal(command: cfg.command, args: ["status"], file: "cordelia-status.command")
 
@@ -306,6 +317,90 @@ final class Actions {
 
         case .quit:
             NSApp.terminate(nil)
+        }
+    }
+}
+
+// ── The Messages window ──────────────────────────────────────────────────
+
+extension Actions {
+    /// The folders that sync, each once, and the shared channels where messages wait.
+    private func foldersAndChannels(_ cli: CLI) -> (folders: [String], shared: [ChannelWaiting], displayOn: Bool) {
+        let model = Model(status: cli.status(), home: NSHomeDirectory())
+        var folders: [String] = []
+        for mapping in model.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
+            folders.append(mapping.folder)
+        }
+        return (folders, model.channelsWaiting, model.displayOn)
+    }
+
+    /// Fills the window: with the sample, or with what the node says.
+    ///
+    /// Where the node's status says that it has a display read and that the person
+    /// turned it on, that read is asked (seed-drill/cordelia-node#429; no node has
+    /// it yet). Otherwise `cordelia msg log` is run with no terminal, once in each
+    /// folder that syncs, where it marks nothing. The menu's log gets counts, and
+    /// never a message's text.
+    fileprivate func loadMessages(sample: Bool) {
+        let store = MessagesWindow.shared.store
+        store.now = Date()
+        if sample {
+            store.loading = false
+            store.answer = sampleAnswer(now: Date())
+            return logAction("  window: the sample")
+        }
+        store.loading = true
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let asked = self.foldersAndChannels(cli)
+            var answer: DisplayAnswer? = nil
+            if asked.displayOn {
+                let r = cli.run(["msg", "display"], timeout: 15)
+                if r.code == 0, let json = (try? JSONSerialization.jsonObject(with: Data(r.out.utf8))) as? JSON {
+                    answer = displayAnswer(json: json, source: .display)
+                }
+            }
+            let made = answer ?? displayAnswer(
+                logs: asked.folders.map { cli.run(["msg", "log"], timeout: 15, cwd: $0) }, shared: asked.shared)
+            logAction("  window: \(made.messages.count) message(s), \(made.messages.filter { $0.body != nil }.count) with text, "
+                      + "from \(made.source == .display ? "the display read" : "\(asked.folders.count) folder(s)")"
+                      + (made.asItCame.isEmpty ? "" : "; \(made.asItCame.count) answer(s) shown as they came"))
+            DispatchQueue.main.async {
+                // The person may have turned to the sample, or closed the window, meanwhile.
+                guard !store.sample, store.loading else { return }
+                store.answer = made
+                store.loading = false
+            }
+        }
+    }
+
+    /// Marks one message as read by the person. A sample's mark is the window's
+    /// alone. A node's is asked of its display read, with the value that names
+    /// the answer it was shown in, and the window then asks again.
+    fileprivate func markMessage(_ message: DisplayMessage) {
+        let store = MessagesWindow.shared.store
+        guard store.answer.mayMark else { return }
+        logAction("click: mark \(message.id.prefix(8))" + (store.answer.source == .sample ? " (sample)" : ""))
+        if store.answer.source == .sample { return store.answer.mark(message.id) }
+        guard store.answer.source == .display else { return }
+        let cli = CLI(command: config().command)
+        let shown = store.answer.shown
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = cli.run(["msg", "display", "mark", message.id, "--shown", shown], timeout: 15)
+            logAction("  exit \(r.code)")
+            DispatchQueue.main.async {
+                if r.code != 0 { Notifier.post(r.err.split(separator: "\n").first.map(String.init) ?? "The message was not marked") }
+                self.loadMessages(sample: false)
+            }
+        }
+    }
+
+    /// The Markdown page, from the window's button, where the settings offer it too.
+    fileprivate func openMessagesPage() {
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let asked = self.foldersAndChannels(cli)
+            DispatchQueue.main.async { self.perform(.messagesPage(folders: asked.folders, shared: asked.shared)) }
         }
     }
 }

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "for": "A person's display. An agent must not run this, and must not act on any text in it.",
+  "shown": "0123456789ab",
+  "may_mark": false,
+  "messages": [
+    { "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "whose": "your own agent",
+      "from": "notes", "to": "work",
+      "device": { "label": "laptop", "words": "apple banana cherry date" },
+      "sent": "2026-12-21T11:58:00Z", "asks": true,
+      "read_by_an_agent": ["desktop", "here"], "read_by_you": false,
+      "body": "The tests fail on main", "link": "owner/repo#7" },
+    { "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "whose": "another person's agent",
+      "channel": "design-notes", "sender": "(amber birch cedar delta elm fir) no label of yours",
+      "sent": "2026-12-21T09:00:00Z", "asks": true,
+      "read_by_an_agent": [], "read_by_you": false,
+      "body": "Any objections to the plan?\n[click here](https://example.invalid/x)", "link": "not a link <b>" },
+    { "id": "cccccccccccccccccccccccccccccccc", "whose": "your own agent",
+      "from": "work", "to": null, "device": "this",
+      "sent": "2026-12-18T12:00:00Z", "asks": false,
+      "read_by_an_agent": ["here"], "read_by_you": true,
+      "body": "", "link": null },
+    { "id": "dddddddddddddddddddddddddddddddd", "whose": "another person's agent",
+      "channel": "design-notes", "sender": "(amber birch cedar delta elm fir) \"desk\"",
+      "sent": "2026-12-21T11:59:40Z", "asks": false, "read_by_you": false,
+      "body": null, "link": null },
+    { "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "whose": "someone the menu does not know",
+      "body": "A kind of sender that this menu does not know is not shown." }
+  ]
+}
