@@ -1,5 +1,5 @@
 Cordelia
-Version 0.6.0
-Your AI agent's memory, in step across your machines.
-cordelia not found · panel 268870d
+Version 0.6.1
+Keeps your AI agent's memory the same on all your computers.
+Cordelia Menu 0.6.1 · cordelia not found · panel 268870d
 seeddrill.ai

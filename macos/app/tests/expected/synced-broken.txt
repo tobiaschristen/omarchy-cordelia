@@ -45,7 +45,6 @@ tooltip: Cordelia: memory synced
         tip: Opens a terminal with the last lines of the node's log, and each new one
     Refresh   {-> refresh}
         tip: Asks the node again now
-    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

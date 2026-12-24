@@ -273,7 +273,8 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     let sign = red ? "red" : (amber ? "amber" : m.state)
     var rows: [Row] = []
 
-    // The foot (cordelia-node#391): what is behind the menu, then the version, greyed.
+    // The foot (cordelia-node#391): what is behind the menu. The versions, of
+    // Cordelia and of this menu, are in About Cordelia, and in no row of their own.
     var tail: [Row] = [.line]
     if m.installed {
         tail.append(Row(title: "Full status in Terminal", act: .statusInTerminal,
@@ -281,8 +282,6 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         tail.append(Row(title: "Show log", act: .showLog(home + "/.cordelia/logs/cordelia.log"),
                         tip: "Opens a terminal with the last lines of the node's log, and each new one"))
         tail.append(Row(title: "Refresh", act: .refresh, tip: "Asks the node again now"))
-        let version = m.version.isEmpty ? m.nodeVersion : m.version
-        if !version.isEmpty { tail.append(note("Cordelia " + plain(version))) }
     }
     tail.append(Row(title: "About Cordelia", act: .about))
     tail.append(Row(title: "Quit Cordelia Menu", act: .quit, tip: "The node keeps running and memory keeps syncing"))
@@ -349,15 +348,25 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     if !m.running {
         rows.append(.line)
         rows.append(Row(title: "Start Cordelia", act: .startNode,
-                        tip: "It runs in the background and keeps memory in step"))
+                        tip: "It runs in the background and keeps memory the same on all your computers"))
         return tree(rows)
     }
 
     // ── Messages for you ── Always shown (cordelia-node#391). You read them, and
     // mark them read, at a terminal: the click opens one that runs
     // `cordelia msg log`. The menu never runs it itself, and shows no text,
-    // unless the settings ask for the page below.
-    if m.unreadForYou > 0 {
+    // unless the settings ask for the window or the page below.
+    if config.messagesWindow {
+        // Where the settings say "messages_window": true, the row opens the
+        // Messages window, whatever the count: the count leaves out a message
+        // between two agents of one device. Looking there marks nothing, and a
+        // button in the window opens the terminal. The window has the page's
+        // button in it too, so the page gets no row of its own.
+        rows.append(Row(title: m.unreadForYou > 0 ? forYou(m.unreadForYou) : "No new messages",
+                        act: .messagesWindow,
+                        tip: "Opens your messages in a window. Looking marks nothing. A button there opens a terminal to mark them read.",
+                        symbol: m.unreadForYou > 0 ? "envelope.badge" : "envelope"))
+    } else if m.unreadForYou > 0 {
         rows.append(Row(title: forYou(m.unreadForYou), act: .readMessages,
                         tip: "Opens a terminal to read them. There you can mark them read.",
                         symbol: "envelope.badge"))
@@ -368,13 +377,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     // settings say "messages_markdown": true. Always there then: the count
     // above leaves out a message between two agents of one device. The page
     // marks nothing, and holds no text of a shared channel.
-    if config.messagesWindow {
-        // The window, where the settings say "messages_window": true. It has the
-        // page's button in it, so the page gets no row of its own beside it.
-        rows.append(Row(title: "Read Messages in a Window", act: .messagesWindow,
-                        tip: "Opens your messages in a window. Looking marks nothing.",
-                        symbol: "text.bubble"))
-    } else if config.messagesMarkdown {
+    if !config.messagesWindow && config.messagesMarkdown {
         var folders: [String] = []
         for mapping in m.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
             folders.append(mapping.folder)

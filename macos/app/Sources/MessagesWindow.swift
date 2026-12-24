@@ -17,6 +17,24 @@ final class MessagesStore: ObservableObject {
     @Published var now = Date()
     /// The settings also offer the Markdown page.
     @Published var offersPage = false
+    /// How many times its usual size the text of the cards is. The person's
+    /// choice is kept for the next time the window opens.
+    @Published var scale: Double = MessagesStore.savedScale() {
+        didSet { if keepsScale { UserDefaults.standard.set(scale, forKey: MessagesStore.scaleKey) } }
+    }
+    /// false for a picture of the window, which leaves the person's choice as it is.
+    var keepsScale = true
+
+    static let scales: [Double] = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2]
+    private static let scaleKey = "messagesTextScale"
+    private static func savedScale() -> Double {
+        let saved = UserDefaults.standard.double(forKey: scaleKey)
+        return scales.contains(saved) ? saved : 1
+    }
+    var canGrow: Bool { scale < (MessagesStore.scales.last ?? 1) }
+    var canShrink: Bool { scale > (MessagesStore.scales.first ?? 1) }
+    func grow() { if let next = MessagesStore.scales.first(where: { $0 > scale }) { scale = next } }
+    func shrink() { if let next = MessagesStore.scales.last(where: { $0 < scale }) { scale = next } }
 
     /// Ask again: for the sample, or for the person's messages.
     var reload: (_ sample: Bool) -> Void = { _ in }
@@ -41,15 +59,22 @@ private func inlineMarkdown(_ lines: [String]) -> AttributedString {
     return text
 }
 
+/// The system's font at `size` points, times the person's choice.
+private func sized(_ size: CGFloat, _ scale: Double, weight: Font.Weight = .regular,
+                   design: Font.Design = .default) -> Font {
+    .system(size: size * scale, weight: weight, design: design)
+}
+
 private struct Pill: View {
     let text: String
     let done: Bool
+    let scale: Double
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
             Text(text)
         }
-        .font(.caption)
+        .font(sized(10, scale))
         .foregroundColor(done ? .green : .secondary)
         .padding(.horizontal, 8).padding(.vertical, 3)
         .background(Capsule().fill(Color.primary.opacity(0.06)))
@@ -58,6 +83,7 @@ private struct Pill: View {
 
 private struct CardView: View {
     let card: Card
+    let scale: Double
     let mark: () -> Void
 
     private var tint: Color { card.whose == .anotherPerson ? .orange : (card.whose == .ownDevice ? .purple : .blue) }
@@ -65,41 +91,43 @@ private struct CardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(card.title).font(.system(size: 14, weight: .semibold))
+                Text(card.title).font(sized(14, scale, weight: .semibold))
                 Spacer(minLength: 12)
                 Text(card.whose.rawValue)
-                    .font(.caption).foregroundColor(tint)
+                    .font(sized(10, scale)).foregroundColor(tint)
                     .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Capsule().fill(tint.opacity(0.15)))
             }
-            Text(card.frame).font(.caption).foregroundColor(.secondary)
+            Text(card.frame).font(sized(10, scale)).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             if !card.meta.isEmpty {
-                Text(card.meta).font(.callout).foregroundColor(.secondary)
+                Text(card.meta).font(sized(12, scale)).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
-                if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read") }
-                Pill(text: card.you, done: card.you == "You: read")
+                if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read", scale: scale) }
+                Pill(text: card.you, done: card.you == "You: read", scale: scale)
             }
             switch card.text {
             case .markdown(let lines):
-                Text(inlineMarkdown(lines)).font(.body).textSelection(.enabled)
+                Text(inlineMarkdown(lines)).font(sized(13, scale)).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             case .asWritten(let lines):
-                Text(lines.joined(separator: "\n")).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                Text(lines.joined(separator: "\n")).font(sized(12, scale, design: .monospaced)).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.05)))
                     .help("Shown as it was written: this text holds what Markdown could read as HTML, a picture or a link.")
             case .none(let why):
-                Text(why).font(.callout).italic().foregroundColor(.secondary)
+                Text(why).font(sized(12, scale)).italic().foregroundColor(.secondary)
             }
             if let link = card.link {
                 HStack(spacing: 4) {
-                    Text("Link, as the sender wrote it:").font(.callout).foregroundColor(.secondary)
+                    Text("Link, as the sender wrote it:").font(sized(12, scale)).foregroundColor(.secondary)
                     if let url = link.url.flatMap(URL.init(string:)) {
-                        Link(link.text, destination: url).font(.callout)
+                        Link(link.text, destination: url).font(sized(12, scale))
                     } else {
-                        Text(link.text).font(.callout).textSelection(.enabled)
+                        Text(link.text).font(sized(12, scale)).textSelection(.enabled)
                     }
                 }
             }
@@ -126,16 +154,17 @@ struct MessagesView: View {
     private var cards: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(store.answer.messages.enumerated()), id: \.offset) { _, message in
-                CardView(card: card(message, in: store.answer, now: store.now)) { store.mark(message) }
+                CardView(card: card(message, in: store.answer, now: store.now), scale: store.scale) { store.mark(message) }
             }
             ForEach(store.answer.notes, id: \.self) { note in
-                Text(plain(note)).font(.callout).foregroundColor(.secondary)
+                Text(plain(note)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(store.answer.asItCame, id: \.self) { text in
                 VStack(alignment: .leading, spacing: 4) {
                     Text("The menu could not read these lines, so they are shown as they came.")
-                        .font(.callout).foregroundColor(.secondary)
-                    Text(text).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                        .font(sized(12, store.scale)).foregroundColor(.secondary)
+                    Text(text).font(sized(10, store.scale, design: .monospaced)).textSelection(.enabled)
                 }
             }
             if store.answer.messages.isEmpty && store.answer.notes.isEmpty && store.answer.asItCame.isEmpty && !store.loading {
@@ -155,6 +184,25 @@ struct MessagesView: View {
                 Toggle("Sample", isOn: $store.sample)
                     .toggleStyle(.checkbox)
                     .help("Shows made-up messages, to try the window as it would be with Cordelia's display read. Nothing is sent to Cordelia.")
+                // The size of the cards' text: smaller, larger, and Command-0 for its usual size.
+                HStack(spacing: 2) {
+                    Button { store.shrink() } label: { Image(systemName: "textformat.size.smaller") }
+                        .keyboardShortcut("-", modifiers: .command)
+                        .disabled(!store.canShrink)
+                        .help("Smaller text (Command-Minus)")
+                    Button { store.grow() } label: { Image(systemName: "textformat.size.larger") }
+                        .keyboardShortcut("+", modifiers: .command)
+                        .disabled(!store.canGrow)
+                        .help("Larger text (Command-Plus)")
+                }
+                .background(
+                    // Keys with no button of their own: Command-Equals grows too, and Command-0 is the usual size.
+                    ZStack {
+                        Button("") { store.grow() }.keyboardShortcut("=", modifiers: .command)
+                        Button("") { store.scale = 1 }.keyboardShortcut("0", modifiers: .command)
+                    }
+                    .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
+                )
                 Button { store.reload(store.sample) } label: { Image(systemName: "arrow.clockwise") }
                     .help("Ask again")
             }
@@ -217,14 +265,17 @@ final class MessagesWindow: NSObject, NSWindowDelegate {
 }
 
 /// A picture of the whole window for an answer, to look at: every card, with no scrolling.
-func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, offersPage: Bool) -> Bool {
+func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, offersPage: Bool, scale: Double = 1) -> Bool {
     _ = NSApplication.shared
     let store = MessagesStore()
+    store.keepsScale = false
+    store.scale = scale
     store.answer = answer
     store.sample = answer.source == .sample
     store.now = now
     store.offersPage = offersPage
-    let host = NSHostingView(rootView: MessagesView(store: store, scrolls: false).frame(width: 600))
+    let host = NSHostingView(rootView: MessagesView(store: store, scrolls: false).frame(width: 600)
+        .background(Color(nsColor: .windowBackgroundColor)))
     let size = host.fittingSize
     host.frame = NSRect(origin: .zero, size: size)
     let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)

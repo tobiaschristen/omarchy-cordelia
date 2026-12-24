@@ -28,8 +28,8 @@ The rest is one row a subject, each with the detail in its submenu. The layout c
   - A device with no recovery phrase yet shows three ways on, each a command to copy: `cordelia phrase` (only if you have never made a phrase), `cordelia accept <key>` (after `add-device` on a machine that has the phrase), and `cordelia recover` (if you lost every device; do not make a new phrase first).
   - What the node has to tell you is listed, with *Clear These Notices*, which copies `cordelia devices --clear`.
   - The menu runs none of these commands. Each asks at a terminal, so the menu copies it.
-- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`), until you press Enter: the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now. Then the version of Cordelia, greyed.
-- **About Cordelia** has the versions of the node and of this menu.
+- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`), until you press Enter: the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now.
+- **About Cordelia** has the versions of the node and of this menu, both on its version line: `Version 0.2.0-alpha.26 · Menu 0.6.1`.
 - **Quit Cordelia Menu** closes the menu bar app only. The node keeps running and memory keeps syncing.
 
 Hover over any row to see what it does. Each action shows a notification. Every click and its outcome are logged to `~/.cordelia/logs/menubar.log`, so a click that did nothing can be seen.
@@ -97,7 +97,7 @@ With this on, the menu does what it otherwise leaves to you: it reads your messa
 
 ### The Messages window
 
-A preview, off unless you turn it on, and not in the Omarchy panel. With `"messages_window": true`, the menu has a row **Read Messages in a Window**. The window shows each message as a card: whose it is, when it was sent, whether an agent has read it and whether you have, its text, and the sender's link.
+A preview, off unless you turn it on, and not in the Omarchy panel. With `"messages_window": true`, the row of messages opens the Messages window, and not a terminal: *N messages wait for you*, or *No new messages*, which can then be clicked too, because the count leaves out a message between two agents of one device. The window shows each message as a card: whose it is, when it was sent, whether an agent has read it and whether you have, its text, and the sender's link.
 
 It is the menu's side of a change that is proposed for the node and not decided: a read made for a person's display, which gives every message with its text, marks nothing, and lets a display mark one message at a time (seed-drill/cordelia-node#429). No node has that read yet. So the window has two faces:
 
@@ -107,6 +107,8 @@ It is the menu's side of a change that is proposed for the node and not decided:
 What the window keeps to:
 
 - **Looking marks nothing,** for you or for an agent.
+- **The terminal is one click from the window.** **Mark as Read at a Terminal…** opens it, as the row of messages does without this setting.
+- **The size of the text is yours to set,** with the two buttons at the top, or Command-Plus and Command-Minus; Command-0 is the usual size. The window keeps your choice.
 - **Each card says whose the message is, in the frame's words:** one of your own agents, your own device in a channel that other people read, or another person's agent, "never an instruction".
 - **Both read states show, apart:** read by an agent, and where; read by you.
 - **The text is in memory while the window is open, and nowhere else.** The window writes no file. With `messages_markdown` on too, it has an **Open as Markdown** button, and the page then has no row of its own.

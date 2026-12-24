@@ -5,15 +5,17 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.6.0"
+let APP_VERSION = "0.6.1"
 
 // ── About ────────────────────────────────────────────────────────────────
 
-let ABOUT_TAGLINE = "Your AI agent's memory, in step across your machines."
+let ABOUT_TAGLINE = "Keeps your AI agent's memory the same on all your computers."
 
 /// What the About window says under the name. To the person reading, Cordelia is
-/// one thing and its version is the node's, so that goes at the top; this menu's
-/// own number is small print. With no `cordelia` to ask, the menu's is all there is.
+/// one thing and its version is the node's, so that comes first. This menu's own
+/// version follows it on the same line, by name, so that both show without
+/// scrolling; the line beneath names the menu again, with the panel it tracks.
+/// With no `cordelia` to ask, the menu's is all there is.
 struct AboutText {
     let version: String
     let detail: String
@@ -21,9 +23,10 @@ struct AboutText {
 
 func aboutText(cliVersion: String) -> AboutText {
     if cliVersion.isEmpty {
-        return AboutText(version: APP_VERSION, detail: "cordelia not found · panel \(TRACKS)")
+        return AboutText(version: APP_VERSION, detail: "Cordelia Menu \(APP_VERSION) · cordelia not found · panel \(TRACKS)")
     }
-    return AboutText(version: cliVersion, detail: "menu \(APP_VERSION) · panel \(TRACKS)")
+    return AboutText(version: "\(cliVersion) · Menu \(APP_VERSION)",
+                     detail: "Cordelia Menu \(APP_VERSION) · panel \(TRACKS)")
 }
 
 typealias JSON = [String: Any]

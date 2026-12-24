@@ -4,7 +4,7 @@ tooltip: Cordelia: the node is not running
     The node is not running   {icon circle.fill grey, info, disabled}
 ────
     Start Cordelia   {-> start-node}
-        tip: It runs in the background and keeps memory in step
+        tip: It runs in the background and keeps memory the same on all your computers
 ────
     Full status in Terminal   {-> status-in-terminal}
         tip: Opens a terminal that runs cordelia status
@@ -12,7 +12,6 @@ tooltip: Cordelia: the node is not running
         tip: Opens a terminal with the last lines of the node's log, and each new one
     Refresh   {-> refresh}
         tip: Asks the node again now
-    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

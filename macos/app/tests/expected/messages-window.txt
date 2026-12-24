@@ -2,11 +2,9 @@ icon: cordelia bubble
 tooltip: Cordelia: memory synced. 6 messages wait for you
 
     Everything is in sync   {icon circle.fill green, info, disabled}
-    6 messages wait for you   {icon envelope.badge, -> read-messages}
-        tip: Opens a terminal to read them. There you can mark them read.
-    Read Messages in a Window   {icon text.bubble, -> messages-window}
+    6 messages wait for you   {icon envelope.badge, -> messages-window}
         runs: cordelia msg log
-        tip: Opens your messages in a window. Looking marks nothing.
+        tip: Opens your messages in a window. Looking marks nothing. A button there opens a terminal to mark them read.
 ────
     Memory syncs for 3 folders   {icon arrow.triangle.2.circlepath, submenu}
         Last change 73 days ago   {info, disabled}
@@ -44,7 +42,6 @@ tooltip: Cordelia: memory synced. 6 messages wait for you
         tip: Opens a terminal with the last lines of the node's log, and each new one
     Refresh   {-> refresh}
         tip: Asks the node again now
-    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

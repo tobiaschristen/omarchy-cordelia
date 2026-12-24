@@ -24,7 +24,8 @@
 //                                  wait. The dump never runs `msg log` itself
 //       [--now TIME]               that time, instead of the clock
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
-//                                       same places, and [--page] with the page's button in it
+//                                       same places, [--page] with the page's button in it, and
+//                                       [--text-scale N] with its text that many times its usual size
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
@@ -117,7 +118,8 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
         answer = displayAnswer(logs: logs, shared: shared)
     }
     if let file = option("--make-window-image") {
-        exit(writeMessagesWindowImage(file, answer: answer, now: now, offersPage: arguments.contains("--page")) ? 0 : 1)
+        exit(writeMessagesWindowImage(file, answer: answer, now: now, offersPage: arguments.contains("--page"),
+                                      scale: option("--text-scale").flatMap(Double.init) ?? 1) ? 0 : 1)
     }
     print(dump(answer, now: now), terminator: "")
     exit(0)
