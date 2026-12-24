@@ -30,8 +30,8 @@ final class MessagesStore: ObservableObject {
     var keepsScale = true
 
     static let scales: [Double] = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2]
-    private static let scaleKey = "messagesTextScale"
-    private static func savedScale() -> Double {
+    static let scaleKey = "messagesTextScale"
+    static func savedScale() -> Double {
         let saved = UserDefaults.standard.double(forKey: scaleKey)
         return scales.contains(saved) ? saved : 1
     }
@@ -64,7 +64,7 @@ private func inlineMarkdown(_ lines: [String]) -> AttributedString {
 }
 
 /// The system's font at `size` points, times the person's choice.
-private func sized(_ size: CGFloat, _ scale: Double, weight: Font.Weight = .regular,
+func sized(_ size: CGFloat, _ scale: Double, weight: Font.Weight = .regular,
                    design: Font.Design = .default) -> Font {
     .system(size: size * scale, weight: weight, design: design)
 }

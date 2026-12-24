@@ -482,20 +482,8 @@ private func launch(_ path: String, _ args: [String], wait: Bool = false) -> Int
     return p.terminationStatus
 }
 
+/// About Cordelia: a window of this app's own, with the button for the release notes
+/// (ReleaseNotesWindow.swift).
 func showAbout(cliVersion: String) {
-    let about = aboutText(cliVersion: cliVersion)
-    let centred = NSMutableParagraphStyle()
-    centred.alignment = .center
-    let credits = NSAttributedString(
-        string: "\(ABOUT_TAGLINE)\n\(about.detail)\nseeddrill.ai",
-        attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
-                     .foregroundColor: NSColor.secondaryLabelColor,
-                     .paragraphStyle: centred])
-    NSApp.activate(ignoringOtherApps: true)
-    NSApp.orderFrontStandardAboutPanel(options: [
-        .applicationName: "Cordelia",
-        .applicationVersion: about.version,
-        .version: "",
-        .credits: credits,
-    ])
+    AboutWindow.shared.show(cliVersion: cliVersion)
 }

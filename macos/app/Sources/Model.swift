@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.6.2"
+let APP_VERSION = "0.7.0"
 
 // ── About ────────────────────────────────────────────────────────────────
 

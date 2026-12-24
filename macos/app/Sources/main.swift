@@ -9,6 +9,13 @@
 //       [--now TIME]               that time, such as 2026-12-21T12:00:00Z, instead of the clock
 //   Cordelia --dump-about          print what the About window says and exit; with
 //       [--cli-version V]          that version instead of asking `cordelia` ("" for none)
+//       [--make-about-image FILE]  write a picture of About Cordelia as a PNG, in place of the text
+//   Cordelia --dump-release-notes  print the window of release notes as text and exit; with
+//       --releases-file F          a saved answer of GitHub's list of releases: the dump asks GitHub nothing,
+//                                  unless it is given --ask-github in its place
+//       [--installed V] [--zone ID]   the version this Mac runs, and a time zone for the dates
+//   Cordelia --make-release-notes-image FILE   write a picture of that window, with the same, and
+//                                              [--text-scale N]
 //   Cordelia --dump-add-device     print the command "Add a Device" would copy and what it
 //       --clipboard TEXT --own KEY   would say, for that clipboard and that key of this device
 //   Cordelia --dump-messages       print the page "Read Messages as Markdown" would open, and exit; with
@@ -49,7 +56,38 @@ if arguments.contains("--version") {
     exit(0)
 }
 
-if arguments.contains("--dump-about") {
+if arguments.contains("--dump-release-notes") || option("--make-release-notes-image") != nil {
+    let list: [Release]
+    if arguments.contains("--ask-github") {
+        // The one way this dump uses the network: asked for by name, to see that the window's own ask works.
+        var answer: ReleasesAnswer? = nil
+        fetchReleases { answer = $0 }
+        let until = Date().addingTimeInterval(20)
+        while answer == nil && Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+        guard case .list(let asked)? = answer else {
+            if case .failed(let why)? = answer { FileHandle.standardError.write("\(why)\n".data(using: .utf8)!) }
+            exit(1)
+        }
+        list = asked
+    } else {
+        guard let file = option("--releases-file"), let data = FileManager.default.contents(atPath: file),
+              let saved = releases(json: try? JSONSerialization.jsonObject(with: data)) else {
+            FileHandle.standardError.write("give --releases-file, a saved answer of GitHub's list of releases\n".data(using: .utf8)!)
+            exit(2)
+        }
+        list = saved
+    }
+    let installed = option("--installed") ?? ""
+    let zone = option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current
+    if let image = option("--make-release-notes-image") {
+        exit(writeReleaseNotesImage(image, releases: list, installed: installed,
+                                    scale: option("--text-scale").flatMap(Double.init) ?? 1, zone: zone) ? 0 : 1)
+    }
+    print(dumpReleases(list, installed: installed, zone: zone), terminator: "")
+    exit(0)
+}
+
+if arguments.contains("--dump-about") || option("--make-about-image") != nil {
     let version: String
     if let given = option("--cli-version") {
         version = given
@@ -59,7 +97,9 @@ if arguments.contains("--dump-about") {
         version = CLI(command: config.command).version()
     }
     let about = aboutText(cliVersion: version)
-    print("Cordelia\nVersion \(about.version)\n\(ABOUT_TAGLINE)\n\(about.detail)\nseeddrill.ai")
+    if let file = option("--make-about-image") { exit(writeAboutImage(file, cliVersion: version) ? 0 : 1) }
+    print("Cordelia\nVersion \(about.version)\n\(ABOUT_TAGLINE)\n\(about.detail)\n"
+        + "button: View Release Notes   {-> release-notes}\nseeddrill.ai")
     exit(0)
 }
 

@@ -1,0 +1,12 @@
+[
+  { "tag_name": "v0.9.3", "name": "v0.9.3: not out yet", "draft": true, "prerelease": true,
+    "published_at": null, "body": "A draft is not listed." },
+  { "tag_name": "v0.9.2", "name": "v0.9.2: a faster start", "draft": false, "prerelease": true,
+    "published_at": "2026-12-20T21:33:59Z",
+    "body": "The node starts faster. **Upgrade in any order.**\r\n\r\n## What changed\r\n\r\n- **The node reads its store once** ([#12](https://github.com/owner/repo/pull/12)), and no longer twice.\r\n  It also says how long that took.\r\n  - A line indented under a line.\r\n- `cordelia status` answers while the node starts.\r\n\r\n### To upgrade\r\n\r\n1. Run the script again.\r\n2. Look at the status.\r\n\r\n```\r\ncurl -fsSL https://example.invalid/install.sh | sh\r\n```\r\n\r\nSee [the guide](https://seeddrill.ai/install) or [another site](https://example.invalid/x), and [a page with no lock](http://github.com/owner/repo).\r\n\r\n| a table | stays |\r\n|---|---|\r\n> and so does a quote" },
+  { "tag_name": "v0.9.1", "name": "", "draft": false, "prerelease": true,
+    "published_at": "2026-12-01T08:00:00Z",
+    "body": "One fix.\n\n* A list with a star.\n+ And one with a plus.\n\n~~~\na fence of tildes\n```\nthat a fence of backticks does not end\n~~~\n\n```\na fence that never ends" },
+  { "tag_name": "v0.9.0", "name": "v0.9.0", "draft": false, "prerelease": false,
+    "published_at": "not a time", "body": "" }
+]

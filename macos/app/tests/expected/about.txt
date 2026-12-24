@@ -1,5 +1,6 @@
 Cordelia
-Version 0.2.0-alpha.10 · Menu 0.6.2
+Version 0.2.0-alpha.10 · Menu 0.7.0
 Keeps your AI agent's memory the same on all your computers.
-Cordelia Menu 0.6.2 · panel 268870d
+Cordelia Menu 0.7.0 · panel 268870d
+button: View Release Notes   {-> release-notes}
 seeddrill.ai

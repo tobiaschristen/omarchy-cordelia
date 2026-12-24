@@ -56,6 +56,14 @@ for read in fixtures/*.display.json; do
     name=$(basename "$read" .display.json)
     check "$name-window" "$("$BIN" --dump-window --display-file "$read" --now 2026-12-21T12:00:00Z --zone UTC)"
 done
+# The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
+# made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
+# that is among them, and once with one that is not.
+for list in fixtures/*.releases.json; do
+    name=$(basename "$list" .releases.json)
+    check "$name-release-notes" "$("$BIN" --dump-release-notes --releases-file "$list" --installed 0.9.1 --zone UTC)"
+    check "$name-release-notes-other" "$("$BIN" --dump-release-notes --releases-file "$list" --installed 0.8.0 --zone UTC)"
+done
 # "Add a Device" copies a command and runs nothing. The other device's key goes in only
 # where the clipboard holds a key and nothing else, and never this device's own.
 OTHER=cordelia_pk1studioqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
