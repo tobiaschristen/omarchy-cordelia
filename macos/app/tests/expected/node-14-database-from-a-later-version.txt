@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory not syncing: the database is from a later version
 
-    Memory not syncing: the database is from a later version   {icon circle.fill red, urgent, disabled}
+    Memory not syncing: the database is from a later version   {icon circle.fill red, urgent, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}
@@ -11,7 +11,7 @@ tooltip: Cordelia: memory not syncing: the database is from a later version
 ────
     Not connected   {urgent, submenu}
         No relay connected. Changes wait here until one is.   {info, disabled}
-        127.0.0.1:9  |  Connecting   {urgent, disabled}
+        127.0.0.1:9  |  Connecting   {urgent, -> status-in-terminal}
     Your Devices   {submenu}
         This Device's Key  |  cordelia_pk1ejed3s…0449n4   {-> copy-key}
             tip: Click to copy this device's key

@@ -168,6 +168,31 @@ struct Row {
     var enabled: Bool { act != nil || !children.isEmpty }
 }
 
+/// The dot before an amber row's words, as a character of its title, and its colour.
+///
+/// An amber row has its words in the menu's own text colour: orange words do
+/// not read in a light menu, which lets through what is behind it. The amber
+/// is a dot before the words. The dot is in the title and not a symbol beside
+/// it, since a menu may show no symbols.
+func dot(_ row: Row) -> Tint? {
+    row.tone == .amber ? .orange : nil
+}
+
+/// A row with a level opens the full status at a terminal where it has
+/// nothing else to do, and the command is installed. macOS greys the title of
+/// a row that cannot be clicked, whatever its colour, and these are the rows
+/// to read. A menu cuts a long line too, and the status has it whole.
+func opened(_ rows: [Row], installed: Bool) -> [Row] {
+    rows.map { row in
+        var row = row
+        row.children = opened(row.children, installed: installed)
+        if installed, row.tone == .amber || row.tone == .urgent, !row.separator, row.act == nil, row.children.isEmpty {
+            row.act = .statusInTerminal
+        }
+        return row
+    }
+}
+
 /// A row that says something and does nothing. A Mac menu does not wrap, so a
 /// long line is cut and the whole of it is the tip.
 private func note(_ text: String, _ tone: Tone = .info) -> Row {
@@ -304,7 +329,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                  bubble: m.unreadForYou > 0 && SYMBOLS[sign] == nil,
                  tooltip: (m.summary.isEmpty ? "Cordelia" : "Cordelia: " + plain(m.summary))
                      + (m.unreadForYou > 0 ? ". " + forYou(m.unreadForYou) : ""),
-                 rows: rows + tail)
+                 rows: opened(rows, installed: m.installed) + tail)
     }
 
     if !m.installed {
@@ -709,6 +734,7 @@ func dump(_ tree: MenuTree) -> String {
             if let s = r.subtitle { line += "  |  " + s }
             var tags: [String] = []
             if let symbol = r.symbol { tags.append("icon " + symbol + (r.tint.map { " " + $0.rawValue } ?? "")) }
+            if let tint = dot(r) { tags.append("dot " + tint.rawValue) }
             if r.tone != .normal { tags.append(r.tone.rawValue) }
             if !r.enabled { tags.append("disabled") }
             if let a = r.act { tags.append("-> " + a.name) }

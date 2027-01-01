@@ -1,8 +1,8 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory not syncing: this device was removed
 
-    Memory not syncing: this device was removed   {icon circle.fill red, urgent, disabled}
-    Memory: 2 devices added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    Memory not syncing: this device was removed   {icon circle.fill red, urgent, -> status-in-terminal}
+    Memory: 2 devices added, not yet cleared   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}
@@ -13,7 +13,7 @@ tooltip: Cordelia: memory not syncing: this device was removed
     Connected   {submenu}
         127.0.0.1:21012  |  Connected 25s · has not said whether it holds the latest change   {plain, disabled}
     desktop · also on laptop, tablet   {submenu}
-        This device was removed. `cordelia init --new-key` gives it a new key; it is then added as a ne…   {urgent, disabled}
+        This device was removed. `cordelia init --new-key` gives it a new key; it is then added as a ne…   {urgent, -> status-in-terminal}
             tip: This device was removed. `cordelia init --new-key` gives it a new key; it is then added as a new device.
         laptop  |  gun average pony upset   {plain, disabled}
         Added Since the Last Change   {info, disabled}
@@ -21,8 +21,8 @@ tooltip: Cordelia: memory not syncing: this device was removed
             tip: Click to copy this device's key
         tablet  |  squeeze nice wait olive · added from desktop   {plain, disabled}
     ────
-        This device was added from (gun average pony upset) "laptop".   {amber, disabled}
-        New device: (squeeze nice wait olive) "tablet", added from (arch actress nominee task) "desktop…   {amber, disabled}
+        This device was added from (gun average pony upset) "laptop".   {dot orange, amber, -> status-in-terminal}
+        New device: (squeeze nice wait olive) "tablet", added from (arch actress nominee task) "desktop…   {dot orange, amber, -> status-in-terminal}
             tip: New device: (squeeze nice wait olive) "tablet", added from (arch actress nominee task) "desktop".
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear

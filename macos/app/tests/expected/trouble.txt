@@ -1,9 +1,9 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: 1 conflict to merge
 
-    1 conflict to merge   {icon circle.fill red, urgent, disabled}
-    A folder did not sync: github.com/example/app   {icon circle.fill red, urgent, disabled}
-    A relay has not answered for 10 minutes: relay2.example.net:9474   {icon circle.fill orange, amber, disabled}
+    1 conflict to merge   {icon circle.fill red, urgent, -> status-in-terminal}
+    A folder did not sync: github.com/example/app   {icon circle.fill red, urgent, -> status-in-terminal}
+    A relay has not answered for 10 minutes: relay2.example.net:9474   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
     1 Conflict to Merge   {urgent, submenu}
         MEMORY.conflict-studio.md   {-> open /Users/alex/.claude/projects/-Users-alex-work-app/memory/MEMORY.conflict-studio.md}
@@ -54,7 +54,7 @@ tooltip: Cordelia: 1 conflict to merge
 ────
     Connected to 1 of 2 relays   {urgent, submenu}
         relay1.example.net:9474  |  Connected 1h 19m · does not hold the latest change yet · refused 2 entries for room   {plain, disabled}
-        relay2.example.net:9474  |  Unreachable: timed out · has not said whether it holds the latest change   {urgent, disabled}
+        relay2.example.net:9474  |  Unreachable: timed out · has not said whether it holds the latest change   {urgent, -> status-in-terminal}
     macbook · also on studio   {submenu}
         macbook  (this device)  |  amber lake quiet stone   {-> copy-key}
             tip: Click to copy this device's key

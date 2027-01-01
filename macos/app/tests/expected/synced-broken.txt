@@ -2,8 +2,8 @@ icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory synced
 
     Memory synced   {icon circle.fill red, info, disabled}
-    Never-sync, but syncing: github.com/example/app   {urgent, disabled}
-    menubar.json can't be read: everything counts as never-sync   {urgent, disabled}
+    Never-sync, but syncing: github.com/example/app   {urgent, -> status-in-terminal}
+    menubar.json can't be read: everything counts as never-sync   {urgent, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}

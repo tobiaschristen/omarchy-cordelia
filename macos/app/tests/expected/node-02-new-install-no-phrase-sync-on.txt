@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory stays here: no recovery phrase yet
 
-    Memory stays here: no recovery phrase yet   {icon circle.fill red, urgent, disabled}
+    Memory stays here: no recovery phrase yet   {icon circle.fill red, urgent, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}

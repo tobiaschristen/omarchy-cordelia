@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory: 1 conflict
 
-    Memory: 1 conflict   {icon circle.fill red, urgent, disabled}
+    Memory: 1 conflict   {icon circle.fill red, urgent, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
     1 Conflict to Merge   {urgent, submenu}
         decision.conflict-0123abcd.md   {-> open /tmp/.tmp3HhudO/home/.claude/projects/-tmp--tmp3HhudO-home-Work-cordelia-node/memory/decision.conflict-0123abcd.md}

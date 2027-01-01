@@ -1,8 +1,8 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory: 1 folder stopped syncing
 
-    Memory: 1 folder stopped syncing   {icon circle.fill red, urgent, disabled}
-    Memory: 1 device added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    Memory: 1 folder stopped syncing   {icon circle.fill red, urgent, -> status-in-terminal}
+    Memory: 1 device added, not yet cleared   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
     Folders Stopped Syncing   {submenu}
         Since 2026-10-09 only mapped folders sync.   {info, disabled}
@@ -47,7 +47,7 @@ tooltip: Cordelia: memory: 1 folder stopped syncing
         laptop  (this device)  |  exit motion peace meat · added from desktop   {-> copy-key}
             tip: Click to copy this device's key
     ────
-        This device was added from (young maid vocal biology) "desktop".   {amber, disabled}
+        This device was added from (young maid vocal biology) "desktop".   {dot orange, amber, -> status-in-terminal}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.

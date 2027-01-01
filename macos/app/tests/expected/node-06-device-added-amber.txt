@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: memory: 1 device added, not yet cleared
 
-    Memory: 1 device added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    Memory: 1 device added, not yet cleared   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory syncs for 3 folders   {icon arrow.triangle.2.circlepath, submenu}
@@ -28,7 +28,7 @@ tooltip: Cordelia: memory: 1 device added, not yet cleared
         b  (this device)  |  produce equip idle logic · added from desktop   {-> copy-key}
             tip: Click to copy this device's key
     ────
-        This device was added from (later super when city) "desktop".   {amber, disabled}
+        This device was added from (later super when city) "desktop".   {dot orange, amber, -> status-in-terminal}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.

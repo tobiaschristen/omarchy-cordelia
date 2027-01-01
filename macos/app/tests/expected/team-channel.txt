@@ -20,12 +20,12 @@ tooltip: Cordelia: memory synced
             runs: cordelia sync unmap /tmp/.tmptzHMkK/home/Documents/lab
             tip: Syncs as lab-notes. Click to stop syncing it here.
 ────
-    team-notes · 3 devices · 1 still joining   {icon person.2.fill, amber, submenu}
+    team-notes · 3 devices · 1 still joining   {icon person.2.fill, dot orange, amber, submenu}
     [x] b  (this device)   {plain, disabled}
     [x] carol-laptop   {plain, disabled}
         dan-desktop  |  not in yet   {plain, disabled}
     ────
-        dan-desktop is listed and not in the channel yet   {amber, disabled}
+        dan-desktop is listed and not in the channel yet   {dot orange, amber, -> status-in-terminal}
         Member list from your clone, last pulled 3 hours ago   {info, disabled}
     lab-channel   {icon person.2.fill, plain, disabled}
 ────

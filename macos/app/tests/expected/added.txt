@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: a device was added: travel
 
-    A device was added: travel   {icon circle.fill orange, amber, disabled}
+    A device was added: travel   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}
@@ -49,7 +49,7 @@ tooltip: Cordelia: a device was added: travel
         cordelia_pk1tablet…qqqqqq  |  garden pencil orbit flame · has left · added from studio   {plain, disabled}
         Not counted: it has not accepted yet.   {info, disabled}
     ────
-        A device was added from macbook on 8 October: travel.   {amber, disabled}
+        A device was added from macbook on 8 October: travel.   {dot orange, amber, -> status-in-terminal}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.

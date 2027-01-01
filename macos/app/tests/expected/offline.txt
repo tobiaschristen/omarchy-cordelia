@@ -40,8 +40,8 @@ tooltip: Cordelia: no relay connected
 ────
     Not connected   {urgent, submenu}
         No relay connected. Changes wait here until one is.   {info, disabled}
-        relay1.example.net:9474  |  Unreachable: connection refused · has not said whether it holds the latest change   {urgent, disabled}
-        relay2.example.net:9474  |  Connecting · has not said whether it holds the latest change   {urgent, disabled}
+        relay1.example.net:9474  |  Unreachable: connection refused · has not said whether it holds the latest change   {urgent, -> status-in-terminal}
+        relay2.example.net:9474  |  Connecting · has not said whether it holds the latest change   {urgent, -> status-in-terminal}
     macbook · also on studio   {submenu}
         macbook  (this device)  |  amber lake quiet stone   {-> copy-key}
             tip: Click to copy this device's key

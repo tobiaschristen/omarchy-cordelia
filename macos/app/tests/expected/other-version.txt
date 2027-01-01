@@ -2,7 +2,7 @@ icon: cordelia
 tooltip: Cordelia: memory synced
 
     Everything is in sync   {icon circle.fill green, info, disabled}
-    The node is version 0.2.0-alpha.9 and the command is version 0.2.0-alpha.10. Restart the node.   {urgent, disabled}
+    The node is version 0.2.0-alpha.9 and the command is version 0.2.0-alpha.10. Restart the node.   {urgent, -> status-in-terminal}
     Until then, the node refuses changes. You can still turn sync off.   {info, disabled}
     No new messages   {icon envelope, plain, disabled}
 ────

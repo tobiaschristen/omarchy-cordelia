@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: your agents wait for you to read their messages. Run cordelia msg log.
 
-    Your agents wait for you to read their messages. Run cordelia msg log.   {icon circle.fill orange, amber, disabled}
+    Your agents wait for you to read their messages. Run cordelia msg log.   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     Shared: "example/plans" waits for the person who made it. They must reset it after the update. …   {info, disabled}
         tip: Shared: "example/plans" waits for the person who made it. They must reset it after the update. If they left it, run cordelia shared reset example/plans
     No new messages   {icon envelope, plain, disabled}

@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: memory: a removal not yet applied by every device
 
-    Memory: a removal not yet applied by every device   {icon circle.fill orange, amber, disabled}
+    Memory: a removal not yet applied by every device   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}

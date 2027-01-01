@@ -11,7 +11,7 @@ tooltip: Cordelia: memory stays here: no recovery phrase yet
 ────
     Connected to 1 of 2 relays   {urgent, submenu}
         127.0.0.1:29904  |  Connected 9s   {plain, disabled}
-        127.0.0.1:29906  |  Unreachable: QUIC connection error: timed out   {urgent, disabled}
+        127.0.0.1:29906  |  Unreachable: QUIC connection error: timed out   {urgent, -> status-in-terminal}
     Your Devices   {submenu}
         No recovery phrase yet. Memory stays on this machine.   {info, disabled}
         To go on, run one of these in a terminal:   {info, disabled}

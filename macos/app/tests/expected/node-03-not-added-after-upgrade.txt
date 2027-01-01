@@ -1,7 +1,7 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory: not added yet
 
-    Memory: not added yet   {icon circle.fill red, urgent, disabled}
+    Memory: not added yet   {icon circle.fill red, urgent, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}
@@ -19,7 +19,7 @@ tooltip: Cordelia: memory: not added yet
 ────
     Not connected   {urgent, submenu}
         No relay connected. Changes wait here until one is.   {info, disabled}
-        127.0.0.1:24697  |  Connecting   {urgent, disabled}
+        127.0.0.1:24697  |  Connecting   {urgent, -> status-in-terminal}
     Your Devices   {submenu}
         Not added yet. Memory stays on this machine.   {info, disabled}
         To go on, run one of these in a terminal:   {info, disabled}

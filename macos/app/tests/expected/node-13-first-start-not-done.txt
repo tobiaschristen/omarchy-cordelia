@@ -1,8 +1,8 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory not syncing: the first start on this version is not done
 
-    Memory not syncing: the first start on this version is not done   {icon circle.fill red, urgent, disabled}
-    Memory stays here: no recovery phrase yet   {icon circle.fill red, urgent, disabled}
+    Memory not syncing: the first start on this version is not done   {icon circle.fill red, urgent, -> status-in-terminal}
+    Memory stays here: no recovery phrase yet   {icon circle.fill red, urgent, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory syncs for 3 folders   {icon arrow.triangle.2.circlepath, submenu}
@@ -37,7 +37,7 @@ tooltip: Cordelia: memory not syncing: the first start on this version is not do
 ────
     Not connected   {urgent, submenu}
         No relay connected. Changes wait here until one is.   {info, disabled}
-        127.0.0.1:9  |  Connecting   {urgent, disabled}
+        127.0.0.1:9  |  Connecting   {urgent, -> status-in-terminal}
     Your Devices   {submenu}
         No recovery phrase yet. Memory stays on this machine.   {info, disabled}
         To go on, run one of these in a terminal:   {info, disabled}

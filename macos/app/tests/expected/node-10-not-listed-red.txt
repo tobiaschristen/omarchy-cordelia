@@ -1,8 +1,8 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory not syncing: not in the last change
 
-    Memory not syncing: not in the last change   {icon circle.fill red, urgent, disabled}
-    Memory: 2 devices added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    Memory not syncing: not in the last change   {icon circle.fill red, urgent, -> status-in-terminal}
+    Memory: 2 devices added, not yet cleared   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
 ────
     Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}
@@ -13,7 +13,7 @@ tooltip: Cordelia: memory not syncing: not in the last change
     Connected   {submenu}
         127.0.0.1:21013  |  Connected 18s · has not said whether it holds the latest change   {plain, disabled}
     tablet · also on laptop, desktop   {submenu}
-        This device is not in a change made on (quit argue arrow opera) "laptop": if it is yours, add i…   {urgent, disabled}
+        This device is not in a change made on (quit argue arrow opera) "laptop": if it is yours, add i…   {urgent, -> status-in-terminal}
             tip: This device is not in a change made on (quit argue arrow opera) "laptop": if it is yours, add it again from a device that is.
         laptop  |  quit argue arrow opera   {plain, disabled}
         Added Since the Last Change   {info, disabled}
@@ -21,8 +21,8 @@ tooltip: Cordelia: memory not syncing: not in the last change
         tablet  (this device)  |  various tobacco inch hazard · added from desktop   {-> copy-key}
             tip: Click to copy this device's key
     ────
-        New device: (eye drill top immense) "desktop", added from (quit argue arrow opera) "laptop".   {amber, disabled}
-        This device was added from (eye drill top immense) "desktop".   {amber, disabled}
+        New device: (eye drill top immense) "desktop", added from (quit argue arrow opera) "laptop".   {dot orange, amber, -> status-in-terminal}
+        This device was added from (eye drill top immense) "desktop".   {dot orange, amber, -> status-in-terminal}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.

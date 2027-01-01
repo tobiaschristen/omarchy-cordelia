@@ -150,19 +150,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                     item.title = title
                 }
             }
-            // Red for what to act on now, and amber for what to know of. A
-            // plain row does nothing and is still drawn as text: a row that
-            // cannot be clicked would otherwise be greyed like a note.
+            // Red for what to act on now. What to know of is amber: a dot
+            // in amber before its words (`dot`), and the words as text, since
+            // orange words do not read in a light menu. A plain row does
+            // nothing and is still drawn as text: a row that cannot be
+            // clicked would otherwise be greyed like a note.
             if row.tone == .urgent || row.tone == .amber || row.tone == .plain {
-                let colour: NSColor = row.tone == .urgent ? .systemRed : (row.tone == .amber ? .systemOrange : .labelColor)
-                item.attributedTitle = NSAttributedString(
-                    string: title,
-                    attributes: [.foregroundColor: colour, .font: NSFont.menuFont(ofSize: 0)])
+                let colour: NSColor = row.tone == .urgent ? .systemRed : .labelColor
+                let font = NSFont.menuFont(ofSize: 0)
+                let text = NSMutableAttributedString()
+                if let tint = dot(row) {
+                    text.append(NSAttributedString(string: "● ", attributes: [.foregroundColor: dotColour(tint), .font: font]))
+                }
+                text.append(NSAttributedString(string: title, attributes: [.foregroundColor: colour, .font: font]))
+                item.attributedTitle = text
             }
             if let checked = row.checked { item.state = checked ? .on : .off }
             // A symbol before the title: in its tint where it has one, and
             // otherwise drawn as the menu draws text.
-            if let symbol = row.symbol, let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
+            // A row with a dot in its title has no dot as a symbol too.
+            if let symbol = row.symbol, !(dot(row) != nil && symbol == "circle.fill"),
+               let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
                 if let tint = row.tint {
                     let colour: NSColor = [.green: .systemGreen, .orange: .systemOrange,
                                            .red: .systemRed, .grey: .systemGray][tint] ?? .labelColor
@@ -186,6 +194,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             }
             item.isEnabled = row.enabled
             return item
+        }
+    }
+
+    /// The colour of a dot in a title. In a light menu the system's orange is too pale for a
+    /// small mark, so a light look has a dark amber.
+    private func dotColour(_ tint: Tint) -> NSColor {
+        let dark: NSColor = [.green: .systemGreen, .orange: .systemOrange, .red: .systemRed, .grey: .systemGray][tint] ?? .labelColor
+        guard tint == .orange else { return dark }
+        return NSColor(name: nil) { look in
+            look.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                ? dark : NSColor(srgbRed: 0xb4 / 255.0, green: 0x53 / 255.0, blue: 0x09 / 255.0, alpha: 1)
         }
     }
 

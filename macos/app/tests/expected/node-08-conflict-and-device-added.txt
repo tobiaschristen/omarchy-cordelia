@@ -1,8 +1,8 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory: 1 conflict
 
-    Memory: 1 conflict   {icon circle.fill red, urgent, disabled}
-    Memory: 1 device added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    Memory: 1 conflict   {icon circle.fill red, urgent, -> status-in-terminal}
+    Memory: 1 device added, not yet cleared   {icon circle.fill orange, dot orange, amber, -> status-in-terminal}
     No new messages   {icon envelope, plain, disabled}
     1 Conflict to Merge   {urgent, submenu}
         differs.conflict-07ff1642.md   {-> open /tmp/.tmpsj7fQs/home/.claude/projects/-tmp--tmpsj7fQs-home-notes/memory/differs.conflict-07ff1642.md}
@@ -29,7 +29,7 @@ tooltip: Cordelia: memory: 1 conflict
         laptop  (this device)  |  tissue witness blush recall · added from desktop   {-> copy-key}
             tip: Click to copy this device's key
     ────
-        This device was added from (motion chalk pill use) "desktop".   {amber, disabled}
+        This device was added from (motion chalk pill use) "desktop".   {dot orange, amber, -> status-in-terminal}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.
