@@ -60,6 +60,8 @@ struct Said: Equatable {
     }
     var place: Place
     var line: String
+    /// The line is about what this device sent, so it stands with the list of what was sent.
+    var ofSent = false
 }
 
 /// The line as a note that says where it stands: "In design-notes: 2 messages
@@ -169,6 +171,9 @@ private let MESSAGES_OF = "Messages of "
 private let NO_MESSAGE = try! NSRegularExpression(pattern: #"^This device has no (?:new )?message of "#)
 private let THREAD = try! NSRegularExpression(pattern: #"^Thread [0-9a-f]+:$"#)
 private let YOU_HAVE_READ = "You have read "
+/// How many of this device's own messages no agent is known to have read (seed-drill/cordelia-node#431).
+private let NOT_KNOWN_READ = try! NSRegularExpression(
+    pattern: #"^No agent is known to have read [0-9]+ messages? that this device sent "#)
 
 private func leftOut(_ line: String) -> Bool {
     line.hasPrefix(FOR_A_PERSON) || line.hasPrefix(MESSAGES_OF) || line.hasPrefix(YOU_HAVE_READ) || line == NOT_MARKED
@@ -313,7 +318,7 @@ func parseMessageLog(_ text: String) -> MessageLog {
             log.said[i].line += " " + said
             continue
         }
-        log.said.append(Said(place: .own, line: said))
+        log.said.append(Said(place: .own, line: said, ofSent: groups(NOT_KNOWN_READ, said) != nil))
         if groups(UNFRAMED, said) != nil {
             unframed = true
             under = log.said.count - 1

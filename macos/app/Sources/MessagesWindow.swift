@@ -290,6 +290,12 @@ struct MessagesView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 28)
             }
+            if store.box == .sent {
+                ForEach(store.answer.sentSaid, id: \.self) { said in
+                    Text(plain(said)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             ForEach(store.answer.notes, id: \.self) { note in
                 Text(plain(note)).font(sized(12, store.scale)).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

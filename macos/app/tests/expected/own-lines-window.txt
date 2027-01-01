@@ -16,13 +16,13 @@ head: 1 message waits for you
     Sent  |  Agents: not read  |  You: not read
     text, as Markdown:
         to all
+said under the list: Of your own agents: No agent is known to have read 1 message that this device sent before the last change of your devices.
 ════
 note: Of your own agents: Message aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa from notes on "tablet". From a device that is no longer one of yours. A person can see it at a terminal with cordelia msg log.
 note: Of your own agents: Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from notes on "laptop" waits. It shows when this device's hourly limit has room.
 note: Of your own agents: 3 messages from "laptop" were overwritten before they were shown on this device.
 note: Of your own agents: 2 entries from "laptop" were not messages, and were not shown.
 note: Of your own agents: 1 messages from "laptop" wait. They show when this device's hourly limit has room.
-note: Of your own agents: No agent is known to have read 1 message that this device sent before the last change of your devices.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
 button: Show Text…   {-> a terminal: cordelia msg display on}
 button: Mark as Read at a Terminal…   {-> read-messages}
