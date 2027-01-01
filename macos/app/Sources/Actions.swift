@@ -14,7 +14,9 @@ struct CLI {
 
     typealias Result = (code: Int32, out: String, err: String)
 
-    func run(_ args: [String], timeout: TimeInterval = 60, cwd: String? = nil) -> Result {
+    /// `input`: what the command reads on its standard input, which then ends.
+    /// Only `msg send` is given one: a message's text.
+    func run(_ args: [String], timeout: TimeInterval = 60, cwd: String? = nil, input: String? = nil) -> Result {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: command)
         p.arguments = args
@@ -22,8 +24,15 @@ struct CLI {
         let outPipe = Pipe(), errPipe = Pipe()
         p.standardOutput = outPipe
         p.standardError = errPipe
-        p.standardInput = FileHandle.nullDevice
+        let inPipe = input.map { _ in Pipe() }
+        if let inPipe = inPipe { p.standardInput = inPipe } else { p.standardInput = FileHandle.nullDevice }
+        // A command that ends before it has read its input must not end this app with it.
+        if inPipe != nil { signal(SIGPIPE, SIG_IGN) }
         do { try p.run() } catch { return (1, "", error.localizedDescription) }
+        if let inPipe = inPipe, let input = input {
+            try? inPipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
+            try? inPipe.fileHandleForWriting.close()
+        }
 
         // Both pipes are read while the command runs, so a long answer on one
         // can't block it.
@@ -291,6 +300,8 @@ final class Actions {
             window.store.toggleText = { [weak self] in self?.toggleDisplay() }
             window.store.mark = { [weak self] message in self?.markFromWindow(message) }
             window.store.askRead = { [weak self] in self?.loadRead() }
+            window.store.beginReply = { [weak self] message in self?.beginReply(message) }
+            window.store.send = { [weak self] in self?.sendReply() }
             window.show()
             loadMessages(sample: window.store.sample)
 
@@ -478,6 +489,66 @@ extension Actions {
                 logAction(done.code == 0 ? "  marked" : "  not marked")
                 self.changed()
                 self.loadMessages(sample: false)
+            }
+        }
+    }
+
+    /// A card's Reply button: opens the sheet for a reply to that message,
+    /// once the status has said which folders' agents may write it.
+    fileprivate func beginReply(_ message: DisplayMessage) {
+        let store = MessagesWindow.shared.store
+        guard store.answer.source == .log else { return }
+        let made = card(message, replies: true)
+        guard let reply = made.reply else { return }
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let model = Model(status: cli.status(), home: NSHomeDirectory())
+            let folders = replyFolders(reply, mappings: model.mappings, channels: model.sharedChannels)
+            DispatchQueue.main.async {
+                guard store.open else { return }
+                guard let first = folders.first else {
+                    logAction("  window: no folder that syncs here may write that reply")
+                    return Notifier.post("No folder that syncs on this Mac may write there.")
+                }
+                store.draft = ReplyDraft(reply: reply, title: made.title, folders: folders, folder: first.folder)
+            }
+        }
+    }
+
+    /// The sheet's Send button: `cordelia msg send`, as the agent of the folder
+    /// chosen, with the reply's text on its standard input. The command decides
+    /// whether it goes, and what it says where it refuses stays in the sheet.
+    /// The menu's log gets the outcome, and never the text.
+    fileprivate func sendReply() {
+        let store = MessagesWindow.shared.store
+        guard var draft = store.draft, draft.maySend else { return }
+        let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let args = sendArguments(draft.reply, folder: draft.folder, asks: draft.asks,
+                                 link: draft.link.trimmingCharacters(in: .whitespacesAndNewlines))
+        draft.sending = true
+        draft.said = ""
+        store.draft = draft
+        let which = draft.id
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = cli.run(args, timeout: 30, input: text)
+            DispatchQueue.main.async {
+                let lines = (r.code == 0 ? r.out : (r.err.isEmpty ? r.out : r.err))
+                    .split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                if r.code == 0 {
+                    logAction("  window: a reply was sent")
+                    Notifier.post(lines.first ?? "Sent.")
+                    if store.draft?.id == which { store.draft = nil }
+                    self.changed()
+                    self.loadMessages(sample: false)
+                } else {
+                    let said = lines.last ?? "The command did not send it."
+                    logAction("  window: a reply was not sent: \(plain(said))")
+                    if store.draft?.id == which {
+                        store.draft?.sending = false
+                        store.draft?.said = said
+                    }
+                }
             }
         }
     }

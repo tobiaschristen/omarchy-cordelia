@@ -11,6 +11,27 @@
 import AppKit
 import SwiftUI
 
+/// A reply that the person writes in the window. It is in memory while its
+/// sheet is open, and goes with it.
+struct ReplyDraft: Identifiable {
+    let id = UUID()
+    var reply: Reply
+    /// The card's title: whose message it answers.
+    var title: String
+    /// The folders whose agent may send it, and the one chosen.
+    var folders: [(folder: String, name: String)]
+    var folder: String
+    var text = ""
+    var asks = false
+    var link = ""
+    var sending = false
+    /// What the command said where it did not send.
+    var said = ""
+
+    var bytes: Int { text.trimmingCharacters(in: .whitespacesAndNewlines).utf8.count }
+    var maySend: Bool { !sending && bytes > 0 && bytes <= MESSAGE_MOST_BYTES }
+}
+
 final class MessagesStore: ObservableObject {
     @Published var answer = DisplayAnswer(source: .log)
     @Published var loading = false
@@ -38,6 +59,11 @@ final class MessagesStore: ObservableObject {
     var reload: (_ sample: Bool) -> Void = { _ in }
     /// Open a terminal that runs `cordelia msg log`.
     var terminal: () -> Void = {}
+    /// The reply that the person writes now, where there is one.
+    @Published var draft: ReplyDraft? = nil
+    /// Open the sheet for a reply to this message, and send what the sheet holds.
+    var beginReply: (DisplayMessage) -> Void = { _ in }
+    var send: () -> Void = {}
     var page: () -> Void = {}
     /// Cordelia's display is on, as the status says.
     @Published var textOn = false
@@ -72,6 +98,7 @@ final class MessagesStore: ObservableObject {
         loading = false
         sample = false
         refusedMark = nil
+        draft = nil
     }
 
     /// Begins an ask, and gives its number, which goes back in with its answer.
@@ -154,6 +181,7 @@ private struct CardView: View {
     let scale: Double
     /// What the card's button does, where the card has one.
     var onMark: (() -> Void)? = nil
+    var onReply: (() -> Void)? = nil
 
     private var tint: Color { card.whose == .anotherPerson ? .orange : (card.whose == .ownDevice ? .purple : .blue) }
 
@@ -210,11 +238,17 @@ private struct CardView: View {
                     }
                 }
             }
-            if card.mark != nil, let onMark = onMark {
-                HStack {
+            if (card.mark != nil && onMark != nil) || (card.reply != nil && onReply != nil) {
+                HStack(spacing: 8) {
                     Spacer(minLength: 0)
-                    Button("Mark as Read", action: onMark)
-                        .help("Marks this one message as read by you, and no other. It cannot be taken back.")
+                    if card.reply != nil, let onReply = onReply {
+                        Button("Reply…", action: onReply)
+                            .help("Write a reply. It is sent with cordelia msg send, as the agent of a folder that syncs.")
+                    }
+                    if card.mark != nil, let onMark = onMark {
+                        Button("Mark as Read", action: onMark)
+                            .help("Marks this one message as read by you, and no other. It cannot be taken back.")
+                    }
                 }
                 .controlSize(.small)
             }
@@ -246,8 +280,8 @@ struct MessagesView: View {
                 if box == .read && store.answer.read == nil { store.askRead() }
             }
             ForEach(Array(listed.enumerated()), id: \.offset) { _, message in
-                CardView(card: card(message, now: store.now, zone: store.zone), scale: store.scale,
-                         onMark: { store.mark(message) })
+                CardView(card: card(message, replies: store.answer.source == .log, now: store.now, zone: store.zone),
+                         scale: store.scale, onMark: { store.mark(message) }, onReply: { store.beginReply(message) })
             }
             if listed.isEmpty && !store.loading {
                 Text(store.box == .read && store.answer.read == nil ? "Asking Cordelia…" : emptySaid(store.box, store.answer))
@@ -308,6 +342,60 @@ struct MessagesView: View {
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .frame(minWidth: 520, minHeight: scrolls ? 360 : 0)
+        .sheet(item: $store.draft) { _ in ReplySheet(store: store) }
+    }
+}
+
+/// The sheet where the person writes a reply: where it goes, as whose agent,
+/// its text and how long it is, and what the command said where it refused.
+struct ReplySheet: View {
+    @ObservedObject var store: MessagesStore
+
+    private func field<T>(_ path: WritableKeyPath<ReplyDraft, T>, _ none: T) -> Binding<T> {
+        Binding(get: { store.draft?[keyPath: path] ?? none }, set: { store.draft?[keyPath: path] = $0 })
+    }
+
+    var body: some View {
+        let draft = store.draft
+        let bytes = draft?.bytes ?? 0
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Reply to " + (draft?.title ?? "")).font(.headline)
+            Text(draft.map { replySaid($0.reply) } ?? "").font(.callout).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let folders = draft?.folders, folders.count > 1 {
+                Picker("Sent as the agent", selection: field(\.folder, "")) {
+                    ForEach(folders, id: \.folder) { Text(label($0.name)).tag($0.folder) }
+                }
+            } else if let only = draft?.folders.first {
+                Text("Sent as the agent \(label(only.name)). In Cordelia it is agents that write messages: this one has your words.")
+                    .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            TextEditor(text: field(\.text, ""))
+                .font(.body).frame(minHeight: 130)
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.2)))
+            HStack {
+                Text("\(bytes) of \(MESSAGE_MOST_BYTES) bytes").font(.caption)
+                    .foregroundColor(bytes > MESSAGE_MOST_BYTES ? .red : .secondary)
+                Spacer()
+                Toggle("It asks for an answer", isOn: field(\.asks, false))
+            }
+            HStack {
+                Text("Link").font(.callout)
+                TextField("owner/repo#number, if there is one", text: field(\.link, ""))
+                    .textFieldStyle(.roundedBorder)
+            }
+            if let said = draft?.said, !said.isEmpty {
+                Text(plain(said)).font(.callout).foregroundColor(.red).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { store.draft = nil }.keyboardShortcut(.cancelAction)
+                Button(draft?.sending == true ? "Sending…" : "Send", action: store.send)
+                    .keyboardShortcut(.defaultAction).disabled(!(draft?.maySend ?? false))
+            }
+        }
+        .padding(16)
+        .frame(width: 480)
     }
 }
 
@@ -361,6 +449,31 @@ func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, 
         .background(Color(nsColor: .windowBackgroundColor)))
     let size = host.fittingSize
     host.frame = NSRect(origin: .zero, size: size)
+    let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+    guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return false }
+    host.cacheDisplay(in: host.bounds, to: rep)
+    guard let png = rep.representation(using: .png, properties: [:]) else { return false }
+    return FileManager.default.createFile(atPath: file, contents: png)
+}
+
+/// A picture of the sheet for a reply, with a made-up one in it, to look at.
+func writeReplySheetImage(_ file: String, refused: Bool) -> Bool {
+    _ = NSApplication.shared
+    let store = MessagesStore()
+    store.keepsScale = false
+    var draft = ReplyDraft(reply: Reply(id: String(repeating: "3", count: 32), channel: "design-notes", answers: true),
+                           title: "Desk in design-notes",
+                           folders: refused ? [("/Users/alex/work", "work")] : [("/Users/alex/work", "work"), ("/Users/alex/lab", "lab")],
+                           folder: "/Users/alex/work")
+    draft.text = "No objections.\nThe window first is right."
+    draft.asks = refused
+    if refused { draft.said = "work: this agent writes no more here until a person reads its messages." }
+    store.draft = draft
+    let host = NSHostingView(rootView: ReplySheet(store: store).background(Color(nsColor: .windowBackgroundColor)))
+    host.frame = NSRect(origin: .zero, size: host.fittingSize)
     let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
     window.contentView = host
     host.layoutSubtreeIfNeeded()

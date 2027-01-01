@@ -1,0 +1,19 @@
+a reply to a shared channel's message that asks:
+    says: It goes into design-notes, as an answer to this message. Other people's agents read it there.
+    sent as: work, or lab
+    runs: cordelia msg send --folder /Users/alex/work --channel design-notes --reply 33333333333333333333333333333333
+a reply to a shared channel's message that asks nothing, with a link, asking:
+    says: This message asks for nothing, and Cordelia takes no answer to one. So it goes into design-notes as a new message. Other people's agents read it there.
+    sent as: work, or lab
+    runs: cordelia msg send --folder /Users/alex/work --channel design-notes --ask --re owner/repo#7
+a reply to a message in a channel that no folder here subscribes to:
+    says: It goes into quiet-room, as an answer to this message. Other people's agents read it there.
+    sent as: no folder here may write it
+a reply to a message of the person's own agent notes to work, that asks:
+    says: It goes to your agent notes, as an answer to this message.
+    sent as: work
+    runs: cordelia msg send --folder /Users/alex/work --reply 33333333333333333333333333333333
+a reply to a message of notes to every agent, that asks nothing:
+    says: This message asks for nothing, and Cordelia takes no answer to one. So it goes to your agent notes as a new message.
+    sent as: work, or lab
+    runs: cordelia msg send --folder /Users/alex/work --to notes

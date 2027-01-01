@@ -39,6 +39,13 @@
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
 //                                       [--box sent|read] with that list showing
+//   Cordelia --dump-reply          print, for made-up messages, where a reply goes, which folders' agents may
+//                                  send it, and what `cordelia msg send` is given
+//   Cordelia --dump-reply-run      give a command a reply's arguments and its text, as Send does; with
+//       --command FILE --folder D --id ID --text TEXT, and [--channel C] or [--from A], [--answers],
+//       [--ask], [--re LINK]
+//   Cordelia --make-reply-image FILE   write a picture of the sheet for a reply, with a made-up one in it;
+//                                      [--refused] with what the command said where it did not send
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
 //   Cordelia --dump-terminal       print the script of the terminal that marks messages as read, as the menu
@@ -195,6 +202,32 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
 if arguments.contains("--dump-display-commands") {
     print(dumpDisplayCommands(), terminator: "")
     exit(0)
+}
+
+// A reply (Display.swift): where it goes and what the command is given, for made-up messages.
+if arguments.contains("--dump-reply") {
+    print(dumpReplies(), terminator: "")
+    exit(0)
+}
+
+// The same, run: the command that is named is given a reply's arguments, and its
+// text on its standard input, as the sheet's Send button gives them.
+if arguments.contains("--dump-reply-run") {
+    guard let command = option("--command"), let folder = option("--folder"), let id = option("--id"),
+          let text = option("--text") else {
+        FileHandle.standardError.write("--dump-reply-run needs --command FILE, --folder D, --id ID and --text TEXT\n".data(using: .utf8)!)
+        exit(2)
+    }
+    let reply = Reply(id: id, channel: option("--channel") ?? "", from: option("--from") ?? "",
+                      answers: arguments.contains("--answers"))
+    let r = CLI(command: command).run(sendArguments(reply, folder: folder, asks: arguments.contains("--ask"),
+                                                     link: option("--re") ?? ""), timeout: 10, input: text)
+    print("code \(r.code)\n" + r.out + r.err, terminator: "")
+    exit(0)
+}
+
+if let file = option("--make-reply-image") {
+    exit(writeReplySheetImage(file, refused: arguments.contains("--refused")) ? 0 : 1)
 }
 
 if arguments.contains("--dump-window-asks") {

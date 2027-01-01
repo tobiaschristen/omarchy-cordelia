@@ -129,6 +129,14 @@ This is not in the Omarchy panel, and it is off unless you turn it on. With `"me
 - **The size of the text is yours to set,** as in the release notes, and the two windows share your choice.
 - **Close and Copy by their keys.** Command-W closes the window, as its button does. Command-C copies the text that you selected on a card. Both work in the release notes and in About too. The app has no menu bar of its own, so it carries a File and an Edit menu that are never shown, for their keys. Cut, Paste and Undo are there too. They are for a text that can be changed, and no window has one yet.
 
+**Reply…, on a card.** A message that came in and is shown with its text has the button. It opens a sheet for the reply's text, and **Send** runs `cordelia msg send` with it, as the agent of a folder that syncs: in Cordelia it is agents that write messages, and this one has your words.
+
+- **Where it goes.** As an answer to the message, where the message asks for one (`--reply`). To a message that asks for nothing Cordelia takes no answer, so the reply goes as a new message, to the same channel or agent. The sheet says which, before you send.
+- **Whose agent sends it.** For a shared channel, a folder on this Mac whose agent subscribes to it. For a message between your own agents, the folder of the agent it was sent to. Where more than one may, you choose.
+- **The command decides.** Its limits hold: 512 bytes, the hourly limit, a hold. What it says where it refuses shows in the sheet, and your text stays there.
+- **It marks nothing.** The menu's log gets whether it was sent, and never the text.
+- **A shared channel's message** has the button only where its text shows: with the trial on.
+
 **The sample.** `Cordelia --show-sample-window` opens the window on made-up messages, to look at its design. No row or button of the menu opens it. The sample is a made-up answer of `cordelia msg log`, and it goes the way a node's answer goes, so it shows what a node gives today and nothing more. Nothing in it is from Cordelia, and nothing is sent to it. A shared channel's text, a list of what you have read and a mark for one message wait for seed-drill/cordelia-node#429.
 
 ## Keeping in step with the panel
@@ -181,5 +189,7 @@ A `.msglog.txt` in `tests/fixtures/` is what `cordelia msg log` prints with no t
 `answered.log.txt` has a shared channel where another person's message waits and this device has written since. The one that waits must be theirs.
 
 `terminal` is the script of the terminal that marks messages as read, as the menu opens it and as the Messages window does. `Cordelia --dump-terminal` prints both for a made-up app, and runs nothing.
+
+For a reply, `reply` is where it goes, which folders' agents may send it and what `cordelia msg send` is given, for made-up messages. `reply-run` gives that to stand-ins for the command: one that prints what it was given and what it read, one that refuses, and one that ends before it has read anything. No test sends a message.
 
 `Cordelia.app/Contents/MacOS/Cordelia --dump-menu` prints the menu for the node on this Mac. `--dump-messages --log-file <file>` prints the page for a saved answer of `cordelia msg log`; it never runs that command itself. `--dump-window` prints the Messages window as text, for `--sample` or for `--log-file <file>`, and `--make-window-image <file>` writes a picture of the same window, to look at. `--dump-window-asks` prints when the window asks Cordelia and when it lets an answer go, for a window that opens, closes and opens again. `--dump-about` prints what the About window says: the node's version and the menu's own, on one line. `--dump-release-notes --releases-file <file>` prints the window of release notes for a saved answer of GitHub's, of which `tests/fixtures/` has one as `.releases.json`, written by hand with made-up releases; it asks GitHub nothing. `--dump-add-device` prints what *Add a Device* would copy for a given clipboard.

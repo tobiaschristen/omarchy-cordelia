@@ -1,0 +1,7 @@
+code 0
+given: [msg] [send] [--folder] [/Users/alex/work] [--channel] [design-notes] [--reply] [33333333333333333333333333333333] [--ask] [--re] [owner/repo#7]
+read: No objections.
+The window first is right.
+code 1
+work: this agent writes no more here until a person reads its messages.
+code 3

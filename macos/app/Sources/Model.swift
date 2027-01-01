@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.7.1"
+let APP_VERSION = "0.7.2"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -309,6 +309,7 @@ struct Model {
             return ChannelWaiting(name: plain(c["name"]), count: max(0, integer(c["unread_by_a_person"]) ?? 0),
                                   sending: max(0, integer(c["waiting"]) ?? 0),
                                   refused: max(0, integer(c["refused_at_a_relay"]) ?? 0),
+                                  subscribed: (c["subscribed"] as? [Any] ?? []).compactMap { $0 as? String },
                                   listed: namesByWords(records(own?["members"])))
         }
         sharedChannels = channels

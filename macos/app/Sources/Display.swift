@@ -422,6 +422,99 @@ struct Card {
     /// only a message that waits, and that is shown with its text, has one, as the log marks
     /// only what it printed with its text.
     let mark: String?
+    /// How a reply to this message goes out. nil where the card has no Reply button.
+    let reply: Reply?
+}
+
+// ── A reply ──────────────────────────────────────────────────────────────
+
+/// The most that a message may be, in bytes: the command's limit.
+let MESSAGE_MOST_BYTES = 512
+
+/// How a reply to a message goes out, through `cordelia msg send`. The
+/// command sends it as the agent of a folder that syncs: in Cordelia it is
+/// agents that write messages, and this one has the person's words.
+struct Reply: Equatable {
+    /// The whole ID of the message it is written to.
+    var id: String
+    /// The shared channel it goes into. "" for a message between the person's own agents.
+    var channel = ""
+    /// The agent that sent the message, for one between the person's own agents.
+    var from = ""
+    /// The agent that the message was sent to. "" for every agent, and for a shared channel's.
+    var to = ""
+    /// The message asks for an answer, so the reply goes as its answer
+    /// (`--reply`). To one that asks for nothing Cordelia takes no answer,
+    /// so the reply goes as a new message, to the same place.
+    var answers = false
+}
+
+/// What `cordelia msg send` is given for a reply, sent as the agent of `folder`.
+func sendArguments(_ reply: Reply, folder: String, asks: Bool, link: String) -> [String] {
+    var args = ["msg", "send", "--folder", folder]
+    if !reply.channel.isEmpty {
+        args += ["--channel", reply.channel]
+        if reply.answers { args += ["--reply", reply.id] }
+    } else if reply.answers {
+        args += ["--reply", reply.id]
+    } else {
+        args += ["--to", reply.from]
+    }
+    if asks { args.append("--ask") }
+    if !link.isEmpty { args += ["--re", link] }
+    return args
+}
+
+/// The folders on this device whose agent may send a reply: for a shared
+/// channel, those that subscribe to it; for a message between the person's
+/// own agents, the folder of the agent it was sent to, or, where it went to
+/// every agent, each folder but the sender's.
+func replyFolders(_ reply: Reply, mappings: [(folder: String, name: String)],
+                  channels: [ChannelWaiting]) -> [(folder: String, name: String)] {
+    let mapped = mappings.filter { !$0.folder.isEmpty && !$0.name.isEmpty }
+    if !reply.channel.isEmpty {
+        let subscribed = channels.first { $0.name == reply.channel }?.subscribed ?? []
+        return mapped.filter { subscribed.contains($0.name) }
+    }
+    return reply.to.isEmpty ? mapped.filter { $0.name != reply.from } : mapped.filter { $0.name == reply.to }
+}
+
+/// Replies as text, for the tests: for made-up folders and channels, where
+/// each goes, which folders' agents may send it, and what the command is given.
+func dumpReplies() -> String {
+    let mappings = [(folder: "/Users/alex/work", name: "work"), (folder: "/Users/alex/notes", name: "notes"),
+                    (folder: "/Users/alex/lab", name: "lab")]
+    let channels = [ChannelWaiting(name: "design-notes", count: 0, subscribed: ["work", "lab"]),
+                    ChannelWaiting(name: "quiet-room", count: 0)]
+    let id = String(repeating: "3", count: 32)
+    let cases: [(String, Reply, Bool, String)] = [
+        ("to a shared channel's message that asks", Reply(id: id, channel: "design-notes", answers: true), false, ""),
+        ("to a shared channel's message that asks nothing, with a link, asking",
+         Reply(id: id, channel: "design-notes", answers: false), true, "owner/repo#7"),
+        ("to a message in a channel that no folder here subscribes to", Reply(id: id, channel: "quiet-room", answers: true), false, ""),
+        ("to a message of the person's own agent notes to work, that asks", Reply(id: id, from: "notes", to: "work", answers: true), false, ""),
+        ("to a message of notes to every agent, that asks nothing", Reply(id: id, from: "notes", answers: false), false, ""),
+    ]
+    var out: [String] = []
+    for (what, reply, asks, link) in cases {
+        let folders = replyFolders(reply, mappings: mappings, channels: channels)
+        out.append("a reply \(what):")
+        out.append("    says: " + replySaid(reply))
+        out.append("    sent as: " + (folders.isEmpty ? "no folder here may write it" : folders.map { $0.name }.joined(separator: ", or ")))
+        if let first = folders.first {
+            out.append("    runs: cordelia " + sendArguments(reply, folder: first.folder, asks: asks, link: link).joined(separator: " "))
+        }
+    }
+    return out.joined(separator: "\n") + "\n"
+}
+
+/// What the window says over a reply's text: where it goes, and as what.
+func replySaid(_ reply: Reply) -> String {
+    let place = reply.channel.isEmpty ? "to your agent \(label(plain(reply.from)))" : "into \(plain(reply.channel))"
+    let readers = reply.channel.isEmpty ? "" : " Other people's agents read it there."
+    return reply.answers
+        ? "It goes \(place), as an answer to this message.\(readers)"
+        : "This message asks for nothing, and Cordelia takes no answer to one. So it goes \(place) as a new message.\(readers)"
 }
 
 /// A shared channel's sender as a few words: the label the person gave it, or the fixed form.
@@ -440,7 +533,10 @@ private func places(_ where: [String]) -> String {
 private let ISSUE_LINK = try! NSRegularExpression(
     pattern: #"^([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)#([0-9]{1,9})$"#)
 
-func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) -> Card {
+/// `replies`: the card may have a Reply button. Only a message that came in,
+/// from an agent that is not on this device's side of it, and that is shown
+/// with its text has one.
+func card(_ m: DisplayMessage, replies: Bool = false, now: Date = Date(), zone: TimeZone = .current) -> Card {
     let shared = !m.channel.isEmpty
     let title: String
     // What the card says of a sender that the person gave no name.
@@ -502,12 +598,18 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     // agents read it is known, and shown. Whether another person's agent read
     // it is never said in a shared channel (decision 2026-10-10, property 13).
     let receipt = m.outgoing && shared ? "Cordelia does not say whether another person's agent has read it." : nil
+    var reply: Reply? = nil
+    if replies && !m.outgoing && m.body != nil && isMarkValue(m.id) && !m.id.contains("/") && (shared || !m.from.isEmpty) {
+        reply = shared ? Reply(id: m.id, channel: m.channel, answers: m.asks)
+                       : Reply(id: m.id, from: m.from, to: m.to, answers: m.asks)
+    }
     return Card(id: m.id, title: title, whose: m.whose, frame: frame, meta: meta,
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
                 you: m.readByYou ? "You: read" : (m.waits ? "You: not read" : nil),
                 receipt: receipt, text: text, link: link,
-                mark: m.waits && m.body != nil ? m.mark.flatMap { isMarkValue($0) ? $0 : nil } : nil)
+                mark: m.waits && m.body != nil ? m.mark.flatMap { isMarkValue($0) ? $0 : nil } : nil,
+                reply: reply)
 }
 
 /// The line over the cards.
@@ -558,7 +660,7 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
         out.append("════ \(box.rawValue) (\(messages.count))")
         if messages.isEmpty { out.append("    " + emptySaid(box, answer)) }
         for m in messages {
-            let c = card(m, now: now, zone: zone)
+            let c = card(m, replies: answer.source == .log, now: now, zone: zone)
             out.append("────")
             out.append("[\(c.whose.rawValue)] \(c.title)")
             out.append("    says: \(c.frame)")
@@ -580,6 +682,10 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
                 out += lines.map { "        " + $0 }
             }
             if let link = c.link { out.append("    link: \(link.text)" + (link.url.map { " -> " + $0 } ?? "   {text only}")) }
+            if let reply = c.reply {
+                out.append("    button: Reply…   {-> a text, then: cordelia "
+                    + sendArguments(reply, folder: "<a folder that may write there>", asks: false, link: "").joined(separator: " ") + "}")
+            }
             if let mark = c.mark {
                 let short = mark.split(separator: "/").map { $0.prefix(8) + "…" }.joined(separator: "/")
                 out.append("    button: Mark as Read   {-> cordelia msg mark \(short)}")
