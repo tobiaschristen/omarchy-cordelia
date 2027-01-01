@@ -38,7 +38,8 @@
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
-//                                       [--box sent|read] with that list showing
+//                                       [--box sent|read] with that list showing, and
+//                                       [--look dark|light] in that look, and not this Mac's own
 //   Cordelia --dump-reply          print, for made-up messages, where a reply goes, which folders' agents may
 //                                  send it, and what `cordelia msg send` is given
 //   Cordelia --dump-reply-run      give a command a reply's arguments and its text, as Send does; with
@@ -52,6 +53,7 @@
 //                                  opens it and as the Messages window does; nothing is run
 //   Cordelia --dump-keys           print the keys that the windows take, such as Command-W for Close; no key
 //                                  is pressed
+//   Cordelia --dump-colours        print the colours of the Messages window, for a dark look and a light one
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
@@ -192,7 +194,8 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
         let box = option("--box").flatMap { name in Box.allCases.first { $0.rawValue.lowercased().hasPrefix(name.lowercased()) } }
         exit(writeMessagesWindowImage(file, answer: answer, now: now, offersPage: arguments.contains("--page"),
                                       scale: option("--text-scale").flatMap(Double.init) ?? 1,
-                                      box: box ?? .waiting, zone: zone) ? 0 : 1)
+                                      box: box ?? .waiting, zone: zone,
+                                      dark: option("--look").map { $0 == "dark" }) ? 0 : 1)
     }
     print(dump(answer, now: now, zone: zone), terminator: "")
     exit(0)
@@ -256,6 +259,12 @@ if arguments.contains("--dump-terminal") {
 // The keys of the windows (Keys.swift): the menus that the app is given, read back.
 if arguments.contains("--dump-keys") {
     print(dumpWindowKeys(), terminator: "")
+    exit(0)
+}
+
+// The colours of the Messages window (Colours.swift).
+if arguments.contains("--dump-colours") {
+    print(dumpColours(), terminator: "")
     exit(0)
 }
 

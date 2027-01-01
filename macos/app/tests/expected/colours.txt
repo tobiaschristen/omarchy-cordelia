@@ -1,0 +1,7 @@
+The Messages window:
+the window: #0a1118 dark, #f0f4f2 light
+a card: #131e28 dark, #ffffff light
+the label of your own agent: #1dd3b0 dark, #086375 light; contrast with its ground 6.5 dark, 5.5 light
+the label of your own device: #38a3a5 dark, #22577a light; contrast with its ground 4.5 dark, 6.1 light
+the label of another person's agent: the system's orange dark, #9a4a00 light; contrast with its ground 5.0 light
+a state that is done: the system's green dark, #16742f light; contrast with its ground 5.1 light

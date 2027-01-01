@@ -80,6 +80,8 @@ check limits "$("$BIN" --dump-limits)"
 # The keys that the windows take, such as Command-W for Close: the menus that the app is given,
 # read back. No key is pressed.
 check keys "$("$BIN" --dump-keys)"
+# The colours of the Messages window, for a dark look and a light one, and how each label reads.
+check colours "$("$BIN" --dump-colours)"
 # A reply from a card: where it goes, which folders' agents may send it, and what the command is given.
 check reply "$("$BIN" --dump-reply)"
 # The same, run against stand-ins for the command: one that prints what it was given and what it
